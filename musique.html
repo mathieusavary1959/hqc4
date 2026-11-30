@@ -106,6 +106,17 @@
     .btn-side:hover { color: #fff; border-color: #fff; }
     .btn-main { background: #fff; color: #000; border: none; padding: 15px 60px; border-radius: 8px; font-weight: 900; cursor: pointer; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px; }
     .btn-main:hover { background: var(--accent); color: #fff; transform: scale(1.05); }
+    .picker { position: fixed; inset: 0; background: rgba(5, 5, 8, 0.97); z-index: 200; display: none; flex-direction: column; align-items: center; padding: 28px 20px 40px; overflow-y: auto; }
+    .picker.ouvert { display: flex; }
+    .picker-titre {  font-size: 2.1rem; font-weight: 900; letter-spacing: 3px; color: #fff; text-transform: uppercase; margin-bottom: 20px; text-align: center; }
+    .picker-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; width: min(1250px, 100%); }
+    .picker-btn { background: #1a1a1e; border: 1px solid #444; border-radius: 10px; color: #eee; padding: 13px 10px; cursor: pointer; text-align: center; transition: 0.2s; }
+    .picker-btn:hover { border-color: #fff; transform: scale(1.03); }
+    .picker-btn .num { display: block; font-size: 1.8rem; font-weight: 900; color: var(--accent); line-height: 1; }
+    .picker-btn .nom { display: block; font-size: 0.78rem; color: #bbb; margin-top: 6px; line-height: 1.25; }
+    .picker-btn.actuel { border-color: var(--accent); background: #33121c; }
+    .picker-fermer { margin-top: 26px; }
+
 
     /* Ecran tres court (fort zoom, petite fenetre) : on compacte le
        titre et le bas des cartes pour garder des images lisibles,
@@ -134,6 +145,12 @@
     <button class="btn-side" onclick="prev()">PRÉCÉDENT</button>
     <button class="btn-main" id="btnToggle" onclick="toggle()">VÉRIFIER</button>
     <button class="btn-side" onclick="next()">SUIVANT</button>
+    <button class="btn-side" onclick="ouvrirSessions()">SESSIONS</button>
+  </div>
+  <div class="picker" id="picker">
+    <div class="picker-titre">Choisir une session</div>
+    <div class="picker-grille" id="pickerGrille"></div>
+    <button class="btn-main picker-fermer" onclick="fermerSessions()">FERMER</button>
   </div>
 
   <audio id="globalPlayer"></audio>
@@ -1387,6 +1404,33 @@
 
     function next() { if(idx<BLOCKS.length-1){idx++; document.body.classList.remove('reveal'); render();} }
     function prev() { if(idx>0){idx--; document.body.classList.remove('reveal'); render();} }
+    function construireGrille() {
+      const g = document.getElementById('pickerGrille');
+      g.innerHTML = "";
+      BLOCKS.forEach(function (b, i) {
+        const btn = document.createElement('button');
+        btn.className = 'picker-btn';
+        btn.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="nom">' + b.name + '</span>';
+        btn.onclick = function () { allerSession(i); };
+        g.appendChild(btn);
+      });
+    }
+    function ouvrirSessions() {
+      document.querySelectorAll('.picker-btn').forEach(function (btn, i) {
+        btn.classList.toggle('actuel', i === idx);
+      });
+      document.getElementById('picker').classList.add('ouvert');
+    }
+    function fermerSessions() { document.getElementById('picker').classList.remove('ouvert'); }
+    function allerSession(i) {
+      idx = i;
+      document.body.classList.remove('reveal');
+      document.getElementById('btnToggle').textContent = "VÉRIFIER";
+      fermerSessions();
+      render();
+    }
+    construireGrille();
+
     render();
   </script>
 </body>

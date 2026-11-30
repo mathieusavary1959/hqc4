@@ -155,7 +155,7 @@
     <button class="choix" data-page="cinema" aria-selected="false">Cinéma</button>
   </div>
   <div class="iframe-container">
-    <iframe id="mainFrame" src="musique.html?v=71"></iframe>
+    <iframe id="mainFrame" src="musique.html?v=72"></iframe>
   </div>
   <script>
     const frame = document.getElementById("mainFrame");
@@ -165,7 +165,7 @@
     function charger(page) {
       frame.style.opacity = "0";
       setTimeout(() => {
-        frame.src = page === "cinema" ? "cinema.html?v=projection" : page + ".html";
+        frame.src = page === "cinema" ? "cinema.html?v=projection2" : "musique.html?v=72";
         frame.onload = () => frame.style.opacity = "1";
       }, 200);
     }
