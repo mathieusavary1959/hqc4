@@ -153,6 +153,7 @@
   <div class="sous-nav" id="sousNav">
     <button class="choix" data-page="musique" aria-selected="true">Musique</button>
     <button class="choix" data-page="cinema" aria-selected="false">Cinéma</button>
+    <button class="choix" data-page="biblio" aria-selected="false">Biblio+</button>
   </div>
   <div class="iframe-container">
     <iframe id="mainFrame" src="musique.html?v=72"></iframe>
@@ -165,7 +166,8 @@
     function charger(page) {
       frame.style.opacity = "0";
       setTimeout(() => {
-        frame.src = page === "cinema" ? "cinema.html?v=projection2" : "musique.html?v=72";
+        const pages = { musique: "musique.html?v=72", cinema: "cinema.html?v=projection2", biblio: "biblio.html?v=1" };
+        frame.src = pages[page] || pages.musique;
         frame.onload = () => frame.style.opacity = "1";
       }, 200);
     }
