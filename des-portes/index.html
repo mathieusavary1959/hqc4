@@ -80,6 +80,28 @@
   .nav .fantome { background: rgba(10,10,10,.7); color: #cfc8bb; border: 1px solid rgba(255,255,255,.3); }
   .nav .rappel { color: #efe9dd; font-size: 14px; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
 
+
+  /* ---------- Effets d'ambiance ---------- */
+  .accueil .fond-img, .fond-jeu img { animation: derive 26s ease-in-out infinite alternate; }
+  @keyframes derive { from { transform: scale(1.01); } to { transform: scale(1.055); } }
+  .accueil.en-entree .fond-img { animation: fonce 1s ease forwards; }
+  @keyframes fonce { to { transform: scale(1.28); filter: brightness(1.25); } }
+  .accueil.en-entree .contenu { animation: fonduSortie .7s ease forwards; }
+  @keyframes fonduSortie { to { opacity: 0; transform: translateY(14px); } }
+  .fx-lueur-neon { background: radial-gradient(ellipse at center, rgba(255,110,30,.5), rgba(255,110,30,.14) 55%, transparent 72%); mix-blend-mode: screen; animation: gresille 3.7s linear infinite; }
+  .fx-led { width: 7px; height: 7px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 8px 2px rgba(255,59,48,.8); animation: led 4.4s ease-in-out infinite; }
+  @keyframes led { 0%, 100% { opacity: .25; } 8%, 42% { opacity: 1; } 50% { opacity: .25; } }
+  .pos-neon { left: 19%; top: 24%; width: 24%; height: 26%; z-index: 2; }
+  .pos-poussiere { left: 42.5%; top: 3%; width: 19%; height: 54%; z-index: 2; }
+  .pos-led { left: 16.1%; top: 56.2%; z-index: 2; }
+  .accueil h1 .accent { animation: allumage 2.2s ease-out 1; }
+  @keyframes allumage { 0% { opacity: .2; } 6% { opacity: 1; } 11% { opacity: .35; } 17% { opacity: 1; } 24% { opacity: .55; } 32%, 100% { opacity: 1; } }
+  .panneau { animation: monte .5s ease both; }
+  .choix { animation: monte .5s ease both; }
+  @keyframes monte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .porte.faite { box-shadow: inset 0 -7px 10px -4px rgba(255,176,32,.75), 0 7px 14px -6px rgba(255,176,32,.5); }
+  .fx-lampe.clignote { animation: clignote .65s ease-in-out 1; }
+  @keyframes clignote { 0%, 100% { opacity: 1; } 30% { opacity: .45; } 55% { opacity: .95; } 75% { opacity: .6; } }
   @media (max-height: 700px) {
     .bandeau-titre { padding: 6px 24px 0; }
     .bandeau-titre h1 { font-size: 29px; }
@@ -115,13 +137,16 @@
     <div class="fx fx-neon fx-acc-neon"></div>
     <div class="fx fx-porte fx-acc-porte"></div>
     <div class="fx fx-lampe fx-acc-lampe"></div>
+    <div class="fx fx-lueur-neon pos-neon"></div>
+    <canvas class="fx pos-poussiere" id="poussiere-accueil"></canvas>
+    <div class="fx fx-led pos-led"></div>
     <canvas class="fx fx-neige fx-acc-neige" id="neige-accueil"></canvas>
     <div class="voile"></div>
     <div class="contenu">
       <div class="kicker">Simulation · Être propriétaire d’un plex</div>
       <h1>Des portes,<br><span class="accent">pas à tout prix</span></h1>
       <p class="tag"><b>15 portes. 15 décisions.</b> Ton immeuble, tes locataires, tes choix.</p>
-      <button class="btn-entrer" onclick="aller('jeu')">Entrer dans le corridor</button>
+      <button class="btn-entrer" onclick="entrer()">Entrer dans le corridor</button>
       <p class="note">Équipes de 2 · Une feuille par équipe · Garde précieusement le numéro de ta situation de départ.</p>
     </div>
   </div>
@@ -133,6 +158,9 @@
     <div class="fx fx-neon fx-acc-neon"></div>
     <div class="fx fx-porte fx-acc-porte"></div>
     <div class="fx fx-lampe fx-acc-lampe"></div>
+    <div class="fx fx-lueur-neon pos-neon"></div>
+    <canvas class="fx pos-poussiere" id="poussiere-jeu"></canvas>
+    <div class="fx fx-led pos-led"></div>
     <canvas class="fx fx-neige fx-acc-neige" id="neige"></canvas>
     <div class="voile"></div>
   </div>
@@ -178,6 +206,7 @@ function afficher() {
     var d = document.createElement('div'); d.className = 'choix';
     d.innerHTML = '<div class="lettre">' + L + '</div><p></p>';
     d.querySelector('p').textContent = s.choix[i].texte;
+    d.style.animationDelay = (0.08 + i * 0.09) + 's';
     cont.appendChild(d);
   });
   var p = document.getElementById('portes'); p.innerHTML = '';
@@ -188,6 +217,9 @@ function afficher() {
     d.onclick = function () { idx = i; afficher(); };
     p.appendChild(d);
   });
+  var panneau = document.querySelector('.panneau');
+  panneau.style.animation = 'none'; void panneau.offsetWidth; panneau.style.animation = '';
+  document.querySelectorAll('.fx-lampe').forEach(function (l) { l.classList.remove('clignote'); void l.offsetWidth; l.classList.add('clignote'); });
   document.getElementById('prec').disabled = idx === 0;
   document.getElementById('suiv').disabled = idx === SEQS.length - 1;
   if (afficher.deja) { window.scrollTo(0, 0); }
@@ -196,6 +228,42 @@ function afficher() {
 document.getElementById('prec').onclick = function () { if (idx > 0) { idx--; afficher(); } };
 document.getElementById('suiv').onclick = function () { if (idx < SEQS.length - 1) { idx++; afficher(); } };
 afficher();
+function entrer() {
+  document.querySelector('.accueil').classList.add('en-entree');
+  setTimeout(function () { aller('jeu'); document.querySelector('.accueil').classList.remove('en-entree'); }, 950);
+}
+function poussiere(id) {
+  var c = document.getElementById(id); if (!c) return;
+  var ctx = c.getContext('2d');
+  function dim() { c.width = c.clientWidth; c.height = c.clientHeight; }
+  dim(); window.addEventListener('resize', dim);
+  var ps = [];
+  for (var i = 0; i < 26; i++) ps.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.4, vx: (Math.random() - .5) * .00022, vy: .00012 + Math.random() * .0003, a: .25 + Math.random() * .5 });
+  (function pas() {
+    if (c.clientWidth) {
+      ctx.clearRect(0, 0, c.width, c.height);
+      ps.forEach(function (pt) {
+        pt.x += pt.vx; pt.y += pt.vy;
+        if (pt.y > 1.02) { pt.y = -.02; pt.x = Math.random(); }
+        if (pt.x < -.02) pt.x = 1.02; if (pt.x > 1.02) pt.x = -.02;
+        ctx.beginPath(); ctx.arc(pt.x * c.width, pt.y * c.height, pt.r, 0, 6.29);
+        ctx.fillStyle = 'rgba(255,225,170,' + pt.a + ')'; ctx.fill();
+      });
+    }
+    requestAnimationFrame(pas);
+  })();
+}
+poussiere('poussiere-accueil'); poussiere('poussiere-jeu');
+(function parallaxe() {
+  var fonds = [document.querySelector('.accueil .fond-img'), document.querySelector('.fond-jeu img')];
+  var tx = 0, ty = 0, x = 0, y = 0;
+  window.addEventListener('mousemove', function (e) { tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2; });
+  (function pas() {
+    x += (tx - x) * .04; y += (ty - y) * .04;
+    fonds.forEach(function (f) { if (f) f.style.translate = (-x * 7) + 'px ' + (-y * 5) + 'px'; });
+    requestAnimationFrame(pas);
+  })();
+})();
 function neige(id) {
   var c = document.getElementById(id); if (!c) return;
   var ctx = c.getContext('2d');
