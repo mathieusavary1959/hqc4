@@ -100,6 +100,8 @@ function maj() {
   document.getElementById('corrige').innerHTML = t;
 }
 sel.onchange = maj; maj();
+var paramSit = new URLSearchParams(location.search).get('situation');
+if (paramSit && CORRIGES[paramSit]) { sel.value = paramSit; maj(); }
 document.getElementById('corriger').onclick = function () {
   var cor = CORRIGES[sel.value], total = 0, profils = {}, illegaux = 0, manquantes = [];
   var t = '<tr><th>Séq.</th><th>Lettre</th><th>Points</th><th>Éclairage</th></tr>';
