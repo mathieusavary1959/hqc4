@@ -186,6 +186,17 @@
   @keyframes depingler { to { opacity: 0; transform: translateY(16px) rotate(1.2deg); } }
   .babillard.entree .avis { animation: epinglerAvis .5s cubic-bezier(.2,1.25,.4,1) both; }
   @keyframes epinglerAvis { from { opacity: 0; transform: translateY(-16px) rotate(-1.6deg); } to { opacity: 1; transform: translateY(0) rotate(-.6deg); } }
+
+  .minuteur { text-align: center; background: rgba(8,8,8,.72); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 4px 16px 6px; cursor: pointer; flex: none; }
+  .minuteur span { font-family: "Bebas Neue", sans-serif; font-size: 34px; line-height: 1; color: #fff; }
+  .minuteur small { display: block; font-size: 9.5px; letter-spacing: .28em; color: #b9ac93; font-family: "Work Sans", sans-serif; }
+  .minuteur.pressant span { color: #ff5a5a; }
+  .minuteur.fini { border-color: #e5484d; animation: pulser 1s ease-in-out infinite; }
+  @keyframes pulser { 50% { box-shadow: 0 0 0 6px rgba(229,72,77,.25); } }
+  .btn-plein-ecran { position: fixed; right: 16px; bottom: 14px; z-index: 60; background: rgba(10,10,10,.78); color: #f2ede6; border: 1px solid rgba(255,255,255,.35);
+    font-family: "Bebas Neue", sans-serif; font-size: 16px; letter-spacing: 1.5px; padding: 9px 18px; border-radius: 10px; cursor: pointer; backdrop-filter: blur(3px); }
+  .btn-plein-ecran:hover { border-color: #ffb020; color: #ffb020; }
+  #jeu .nav { padding-right: 196px; }
   @media (max-height: 700px) {
     .avis { padding: 16px 20px 12px; }
     .avis .reg-entete { margin-bottom: 8px; padding-bottom: 5px; }
@@ -285,7 +296,7 @@
       <div class="etape"><div class="num">05.</div><p>Attention : <b>certains choix sont illégaux pour vrai</b>, comme dans la vraie vie de propriétaire. Si tu les prends, tu le paies. À la fin, remets ta feuille : ton prof corrige avec <b>ta</b> situation.</p></div>
     </div>
     <div class="exp-actions">
-      <button class="btn-entrer" onclick="aller('jeu')">Ouvrir la première porte</button>
+      <button class="btn-entrer" onclick="aller('jeu'); demarrerChrono();">Ouvrir la première porte</button>
       <button class="btn-fantome" onclick="aller('accueil')">Retour à l’accueil</button>
     </div>
   </div>
@@ -295,6 +306,7 @@
     <div class="bandeau-titre">
       <h1>Des portes, <span class="accent">pas à tout prix</span></h1>
       <div class="seq" id="compteur"></div>
+      <div class="minuteur" id="minuteur" title="Cliquer pour repartir le minuteur" onclick="demarrerChrono()"><span id="chrono">3:00</span><small>MINUTEUR</small></div>
     </div>
     <div class="portes" id="portes"></div>
     <div class="corps">
@@ -326,6 +338,29 @@ function aller(id) {
   document.getElementById(id).classList.add('actif');
   document.body.dataset.ecran = id;
   window.scrollTo(0, 0);
+  if (id !== 'jeu' && typeof arreterChrono === 'function') arreterChrono();
+}
+var chronoInt = null;
+function majChrono(s) {
+  var m = Math.floor(s / 60), ss = ('0' + (s % 60)).slice(-2);
+  document.getElementById('chrono').textContent = m + ':' + ss;
+  document.getElementById('minuteur').classList.toggle('pressant', s <= 60 && s > 0);
+}
+function demarrerChrono() {
+  arreterChrono();
+  var reste = 180;
+  majChrono(reste);
+  chronoInt = setInterval(function () {
+    reste--;
+    if (reste <= 0) { majChrono(0); arreterChrono(); document.getElementById('minuteur').classList.add('fini'); return; }
+    majChrono(reste);
+  }, 1000);
+}
+function arreterChrono() {
+  if (chronoInt) clearInterval(chronoInt);
+  chronoInt = null;
+  var el = document.getElementById('minuteur');
+  if (el) el.classList.remove('fini', 'pressant');
 }
 var enTransition = false;
 function naviguer(nouvelIdx) {
@@ -336,6 +371,7 @@ function naviguer(nouvelIdx) {
   setTimeout(function () {
     idx = nouvelIdx;
     afficher();
+    demarrerChrono();
     bab.classList.remove('sortie'); bab.classList.add('entree');
     setTimeout(function () { bab.classList.remove('entree'); enTransition = false; }, 560);
   }, 300);
@@ -429,6 +465,16 @@ neige('neige'); neige('neige-accueil');
   setTimeout(function () { acc.classList.add('allume'); }, 3700);
   acc.addEventListener('click', function (e) { if (!e.target.closest('button')) acc.classList.add('allume'); });
 })();
+</script>
+<button class="btn-plein-ecran" id="btnPleinEcran" onclick="basculerPleinEcran()">Plein écran</button>
+<script>
+function basculerPleinEcran() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(function () {});
+}
+document.addEventListener('fullscreenchange', function () {
+  document.getElementById('btnPleinEcran').textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran';
+});
 </script>
 </body>
 </html>
