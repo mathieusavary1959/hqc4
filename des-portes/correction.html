@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Des portes, pas à tout prix — Correction (prof seulement)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2314100c'/%3E%3Crect x='20' y='7' width='24' height='50' rx='2' fill='%23ffb020'/%3E%3Crect x='25' y='13' width='14' height='15' fill='none' stroke='%2314100c' stroke-width='2.5'/%3E%3Crect x='25' y='34' width='14' height='17' fill='none' stroke='%2314100c' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='31' r='2.6' fill='%2314100c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -99,7 +100,7 @@ document.getElementById('corriger').onclick = function () {
   var t = '<tr><th>Séq.</th><th>Lettre</th><th>Points</th><th>Éclairage</th></tr>';
   cor.lignes.forEach(function (lig, i) {
     var L = (document.getElementById('L' + (i + 1)).value || '').toUpperCase().trim();
-    if (!'ABCDE'.includes(L)) { manquantes.push(i + 1); return; }
+    if (!L || !'ABCDE'.includes(L)) { manquantes.push(i + 1); return; }
     var c = lig.par_lettre[L];
     total += c.points; if (c.illegal) illegaux++;
     c.profils.forEach(function (p) { profils[p] = (profils[p] || 0) + Math.max(c.points, 0); });
