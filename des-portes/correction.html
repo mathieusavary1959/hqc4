@@ -57,6 +57,11 @@
   </div>
 
   <div class="panneau">
+    <h3>Échelle de conversion (note sur 20)</h3>
+    <p style="font-size:14px; line-height:1.7;">95 % et + : <b>20</b> · 92 à 94 % : <b>19</b> · 89 à 91 % : <b>18</b> · 86 à 88 % : <b>17</b> · 83 à 85 % : <b>16</b> · 80 à 82 % : <b>15</b> · 77 à 79 % : <b>14</b> · 74 à 76 % : <b>13</b> · 71 à 73 % : <b>12</b> · 68 à 70 % : <b>11</b> · 65 à 67 % : <b>10</b> · 62 à 64 % : <b>9</b> · 59 à 61 % : <b>8</b> · 56 à 58 % : <b>7</b> · 53 à 55 % : <b>6</b> · moins de 53 % : <b>5 ou moins (échec)</b>. Le seuil de réussite est à 65 % : une équipe qui répond au hasard obtient environ 62 %, donc un échec.</p>
+  </div>
+
+  <div class="panneau">
     <h3>Corrigé complet de la situation choisie (points par lettre)</h3>
     <table id="corrige"></table>
   </div>
@@ -108,9 +113,13 @@ document.getElementById('corriger').onclick = function () {
   });
   if (manquantes.length) { alert('Lettres manquantes ou invalides aux séquences : ' + manquantes.join(', ')); return; }
   var pct = Math.round(total / cor.total_max * 100);
+  var ECHELLE = [[95,20],[92,19],[89,18],[86,17],[83,16],[80,15],[77,14],[74,13],[71,12],[68,11],[65,10],[62,9],[59,8],[56,7],[53,6]];
+  var note = 5; for (var e = 0; e < ECHELLE.length; e++) { if (pct >= ECHELLE[e][0]) { note = ECHELLE[e][1]; break; } }
+  var noteTxt = pct < 53 ? '5 ou moins' : note + ' / 20';
   var dom = Object.keys(profils).sort(function (a, b) { return profils[b] - profils[a]; })[0];
   document.getElementById('resultat').innerHTML =
     '<span class="total">' + total + ' / ' + cor.total_max + ' points (' + pct + ' %)</span><br>' +
+    'Note : <b>' + noteTxt + '</b><br>' +
     'Profil dominant : <b>' + (NOMS_PROFILS[dom] || 'Équilibré') + '</b>' +
     (illegaux ? '<br><span class="illegal">' + illegaux + ' choix illégal(aux) : -5 points chacun, déjà comptés.</span>' : '<br>Aucun choix illégal.');
   document.getElementById('detail').innerHTML = t;
