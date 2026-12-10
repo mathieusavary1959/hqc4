@@ -64,7 +64,7 @@
   .porte { width: 34px; height: 44px; border: 2px solid rgba(230,230,230,.85); border-radius: 6px 6px 3px 3px; background: rgba(10,10,10,.72); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #f0f0f0; cursor: pointer; }
   .porte.faite { border-color: #ffb020; color: #ffb020; background: rgba(46,32,8,.85); }
   .porte.encours { background: #ffb020; border-color: #ffd06b; color: #241a05; box-shadow: 0 0 18px rgba(255,176,32,.55); }
-  .corps { padding: 14px 26px 6px; max-width: 1020px; margin: 0 auto; width: 100%; }
+  .corps { flex: 1 1 auto; display: flex; min-height: 0; padding: 14px 26px 10px; max-width: 1292px; margin: 0 auto; width: 100%; }
   .panneau { background: rgba(9,8,7,.80); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 12px 18px; backdrop-filter: blur(3px); box-shadow: 0 14px 34px rgba(0,0,0,.45); }
   .seq-tag { display: inline-block; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 2px; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; }
   .corps h2 { font-family: "Bebas Neue", sans-serif; font-size: 36px; letter-spacing: 1px; margin: 6px 0 3px; }
@@ -74,7 +74,7 @@
   .choix:hover { transform: translateY(-2px); border-color: #ffb020; box-shadow: 0 14px 30px rgba(0,0,0,.5); }
   .lettre { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #ffb020; color: #141210; font-family: "Bebas Neue", sans-serif; font-size: 22px; display: flex; align-items: center; justify-content: center; }
   .choix p { font-size: 14.5px; line-height: 1.45; }
-  .nav { display: flex; justify-content: space-between; align-items: center; max-width: 1180px; width: 100%; margin: auto auto 0; padding: 12px 26px 16px; gap: 12px; flex-wrap: nowrap; }
+  .nav { display: flex; justify-content: space-between; align-items: center; max-width: 1240px; width: 100%; margin: auto auto 0; padding: 12px 26px 16px; gap: 12px; flex-wrap: nowrap; }
   .nav .rappel { font-size: 13.5px; text-align: center; }
   .nav button { background: #ffb020; color: #141210; border: none; font-family: "Bebas Neue", sans-serif; font-size: 18px; letter-spacing: 1px; padding: 8px 20px; border-radius: 10px; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
   .nav button:disabled { background: rgba(42,42,42,.9); color: #8d8478; cursor: default; box-shadow: none; }
@@ -153,25 +153,25 @@
     background: radial-gradient(ellipse at 50% 32%, rgba(6,10,18,.9) 0%, rgba(6,10,18,.55) 52%, transparent 74%); animation: passage 36s linear infinite; animation-delay: 9s; }
   @keyframes passage { 0%, 55% { transform: translateX(-150%); opacity: 0; } 59% { opacity: .55; } 71% { transform: translateX(240%); opacity: .55; } 75%, 100% { transform: translateX(240%); opacity: 0; } }
   /* ---------- Le babillard du corridor ---------- */
-  .babillard { position: relative; display: grid; grid-template-columns: 1fr 1.45fr; gap: 22px; max-width: 1180px; margin: 4px auto 0; text-align: left; }
-  .avis { position: relative; background: linear-gradient(180deg, #f9f3e5, #f1e8d1); color: #2b2118; border-radius: 3px; box-shadow: 0 24px 44px rgba(0,0,0,.55); transform: rotate(-.6deg); padding: 20px 24px 14px; }
+  .babillard { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1.45fr; gap: 22px; max-width: 1240px; margin: 4px auto 0; text-align: left; }
+  .avis { position: relative; background: linear-gradient(180deg, #f9f3e5, #f1e8d1); color: #2b2118; border-radius: 3px; box-shadow: 0 24px 44px rgba(0,0,0,.55); transform: rotate(-.6deg); padding: 24px 28px 18px; }
   .avis::before, .avis::after { content: ""; position: absolute; top: -9px; width: 19px; height: 19px; border-radius: 50%; z-index: 2;
     background: radial-gradient(circle at 35% 30%, #ffd9d9, #c23b32 55%, #7e1f19); box-shadow: 0 3px 6px rgba(0,0,0,.5); }
   .avis::before { left: 26px; } .avis::after { right: 26px; }
   .avis .reg-entete { font-family: "Special Elite", monospace; font-size: 12.5px; letter-spacing: .3em; text-transform: uppercase; color: #97835e; border-bottom: 2px solid rgba(120,90,40,.3); padding-bottom: 7px; margin-bottom: 12px; }
   .avis .seq-tag { background: #b3352c; }
-  .avis h2 { font-family: "Bebas Neue", sans-serif; font-size: 36px; letter-spacing: 1px; color: #241a10; margin: 8px 0 6px; line-height: 1; }
-  .avis .situation { font-size: 15.5px; line-height: 1.55; color: #3a2d1e; }
+  .avis h2 { font-family: "Bebas Neue", sans-serif; font-size: 40px; letter-spacing: 1px; color: #241a10; margin: 10px 0 8px; line-height: 1; }
+  .avis .situation { font-size: 17px; line-height: 1.6; color: #3a2d1e; }
   .avis .reg-pied { margin-top: 14px; font-family: "Special Elite", monospace; font-size: 12.5px; color: #97835e; letter-spacing: .12em; }
-  .fiches { display: flex; flex-direction: column; gap: 9px; }
+  .fiches { display: flex; flex-direction: column; gap: 10px; height: 100%; }
   .fiche { --rot: .45deg; position: relative; display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(180deg, #faf5e9, #f3ecdc); color: #2b2118;
-    border-radius: 3px; box-shadow: 0 12px 24px rgba(0,0,0,.45); padding: 9px 14px 8px 10px; animation: epingler .45s cubic-bezier(.2,1.2,.4,1) both; }
+    border-radius: 3px; box-shadow: 0 12px 24px rgba(0,0,0,.45); padding: 9px 14px 8px 10px; animation: epingler .45s cubic-bezier(.2,1.2,.4,1) both; flex: 1 1 0; align-items: center; }
   .fiche:nth-child(even) { --rot: -.5deg; }
   .fiche::before { content: ""; position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 64px; height: 17px;
     background: rgba(243,235,205,.6); box-shadow: 0 2px 4px rgba(0,0,0,.18); }
   @keyframes epingler { from { opacity: 0; transform: translateY(-10px) rotate(var(--rot)) scale(1.05); } to { opacity: 1; transform: translateY(0) rotate(var(--rot)) scale(1); } }
-  .lettre-reg { flex: none; width: 33px; height: 33px; border-radius: 50%; border: 2px solid rgba(179,53,44,.8); color: #b3352c; font-family: "Special Elite", monospace; font-weight: bold; font-size: 17px; display: flex; align-items: center; justify-content: center; transform: rotate(-5deg); margin-top: 1px; background: rgba(179,53,44,.06); }
-  .fiche p { font-family: "Caveat", cursive; font-weight: 600; font-size: 20px; line-height: 1.25; color: #2b3a67; }
+  .lettre-reg { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(179,53,44,.8); color: #b3352c; font-family: "Special Elite", monospace; font-weight: bold; font-size: 17px; display: flex; align-items: center; justify-content: center; transform: rotate(-5deg); margin-top: 1px; background: rgba(179,53,44,.06); }
+  .fiche p { font-family: "Caveat", cursive; font-weight: 600; font-size: 22.5px; line-height: 1.28; color: #2b3a67; }
   .babillard.sortie .avis, .babillard.sortie .fiche { animation: depingler .26s ease-in both; }
   .babillard.sortie .fiche:nth-child(2) { animation-delay: .02s; } .babillard.sortie .fiche:nth-child(3) { animation-delay: .04s; }
   .babillard.sortie .fiche:nth-child(4) { animation-delay: .06s; } .babillard.sortie .fiche:nth-child(5) { animation-delay: .08s; }
@@ -179,23 +179,23 @@
   .babillard.entree .avis { animation: epinglerAvis .5s cubic-bezier(.2,1.25,.4,1) both; }
   @keyframes epinglerAvis { from { opacity: 0; transform: translateY(-16px) rotate(-1.6deg); } to { opacity: 1; transform: translateY(0) rotate(-.6deg); } }
   @media (max-height: 700px) {
-    .avis { padding: 14px 18px 10px; }
+    .avis { padding: 16px 20px 12px; }
     .avis .reg-entete { margin-bottom: 8px; padding-bottom: 5px; }
-    .avis h2 { font-size: 30px; margin: 6px 0 4px; }
-    .avis .situation { font-size: 14px; line-height: 1.48; }
-    .fiche { padding: 6px 10px 5px 8px; }
-    .fiche p { font-size: 18.5px; line-height: 1.22; }
-    .lettre-reg { width: 29px; height: 29px; font-size: 15px; }
+    .avis h2 { font-size: 34px; margin: 7px 0 5px; }
+    .avis .situation { font-size: 15.5px; line-height: 1.52; }
+    .fiche { padding: 7px 12px 6px 10px; }
+    .fiche p { font-size: 20.5px; line-height: 1.25; }
+    .lettre-reg { width: 32px; height: 32px; font-size: 16px; }
     .avis .reg-pied { margin-top: 9px; }
   }
   @media (max-height: 640px) {
-    .avis { padding: 11px 16px 8px; }
+    .avis { padding: 12px 18px 10px; }
     .avis .reg-entete { font-size: 11px; margin-bottom: 6px; padding-bottom: 4px; }
-    .avis h2 { font-size: 25px; margin: 5px 0 3px; }
-    .avis .situation { font-size: 13px; line-height: 1.42; }
-    .fiche { padding: 5px 10px 4px 8px; gap: 10px; }
-    .fiche p { font-size: 17.5px; line-height: 1.2; }
-    .lettre-reg { width: 27px; height: 27px; font-size: 14px; }
+    .avis h2 { font-size: 28px; margin: 5px 0 3px; }
+    .avis .situation { font-size: 14.5px; line-height: 1.5; }
+    .fiche { padding: 6px 12px 5px 10px; gap: 10px; }
+    .fiche p { font-size: 19px; line-height: 1.24; }
+    .lettre-reg { width: 30px; height: 30px; font-size: 15px; }
     .avis .reg-pied { margin-top: 7px; font-size: 11px; }
   }
   @media (max-height: 700px) {
