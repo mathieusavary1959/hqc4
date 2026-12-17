@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Des portes, pas à tout prix — Correction (prof seulement)</title>
+<title>Des portes, pas à tout prix : Correction (prof seulement)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2314100c'/%3E%3Crect x='20' y='7' width='24' height='50' rx='2' fill='%23ffb020'/%3E%3Crect x='25' y='13' width='14' height='15' fill='none' stroke='%2314100c' stroke-width='2.5'/%3E%3Crect x='25' y='34' width='14' height='17' fill='none' stroke='%2314100c' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='31' r='2.6' fill='%2314100c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -35,8 +35,8 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Des portes, <span class="accent">pas à tout prix</span> — Correction</h1>
-  <div class="avert">Document du prof — ne pas projeter devant les élèves</div>
+  <h1>Des portes, <span class="accent">pas à tout prix</span> : Correction</h1>
+  <div class="avert">Document du prof : ne pas projeter devant les élèves</div>
 
   <div class="panneau noprint">
     <h3>1 · La situation de départ de l’équipe</h3>
@@ -73,7 +73,7 @@ var sel = document.getElementById('situation');
 Object.keys(CORRIGES).forEach(function (n) {
   var o = document.createElement('option'); o.value = n;
   var s = CORRIGES[n].situation;
-  o.textContent = 'Situation ' + n + ' — ' + s.type + ', ' + s.secteur;
+  o.textContent = 'Situation ' + n + ' : ' + s.type + ', ' + s.secteur;
   sel.appendChild(o);
 });
 var lettresDiv = document.getElementById('lettres');
