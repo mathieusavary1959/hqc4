@@ -58,7 +58,7 @@
 
   <div class="panneau">
     <h3>Échelle de conversion (note sur 20)</h3>
-    <p style="font-size:14px; line-height:1.7;">95 % et + : <b>20</b> · 92 à 94 % : <b>19</b> · 89 à 91 % : <b>18</b> · 86 à 88 % : <b>17</b> · 83 à 85 % : <b>16</b> · 80 à 82 % : <b>15</b> · 77 à 79 % : <b>14</b> · 74 à 76 % : <b>13</b> · 71 à 73 % : <b>12</b> · 68 à 70 % : <b>11</b> · 65 à 67 % : <b>10</b> · 62 à 64 % : <b>9</b> · 59 à 61 % : <b>8</b> · 56 à 58 % : <b>7</b> · 53 à 55 % : <b>6</b> · moins de 53 % : <b>5 ou moins (échec)</b>. Le seuil de réussite est à 65 % : une équipe qui répond au hasard obtient environ 62 %, donc un échec.</p>
+    <p style="font-size:14px; line-height:1.7;">97 % et + : <b>20</b> · 94 à 96 % : <b>19</b> · 91 à 93 % : <b>18</b> · 88 à 90 % : <b>17</b> · 85 à 87 % : <b>16</b> · 82 à 84 % : <b>15</b> · 79 à 81 % : <b>14</b> · 76 à 78 % : <b>13</b> · 73 à 75 % : <b>12</b> · 70 à 72 % : <b>11</b> · 67 à 69 % : <b>10</b> · 64 à 66 % : <b>9</b> · 61 à 63 % : <b>8</b> · 58 à 60 % : <b>7</b> · 55 à 57 % : <b>6</b> · moins de 55 % : <b>5 ou moins (échec)</b>. Le seuil de réussite est à 67 % : une équipe qui répond au hasard obtient environ 62 %, donc un échec.</p>
   </div>
 
   <div class="panneau">
@@ -118,7 +118,7 @@ document.getElementById('corriger').onclick = function () {
   if (manquantes.length) { alert('Lettres manquantes ou invalides aux séquences : ' + manquantes.join(', ')); return; }
   var bonus = soldeMin >= 0 ? 2 : 0;
   var pct = Math.min(100, Math.round((total + bonus) / cor.total_max * 100));
-  var ECHELLE = [[95,20],[92,19],[89,18],[86,17],[83,16],[80,15],[77,14],[74,13],[71,12],[68,11],[65,10],[62,9],[59,8],[56,7],[53,6]];
+  var ECHELLE = [[97,20],[94,19],[91,18],[88,17],[85,16],[82,15],[79,14],[76,13],[73,12],[70,11],[67,10],[64,9],[61,8],[58,7],[55,6]];
   var note = 5; for (var e = 0; e < ECHELLE.length; e++) { if (pct >= ECHELLE[e][0]) { note = ECHELLE[e][1]; break; } }
   var noteTxt = pct < 53 ? '5 ou moins' : note + ' / 20';
   var dom = Object.keys(profils).sort(function (a, b) { return profils[b] - profils[a]; })[0];
