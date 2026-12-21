@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La ligne rouge · Tensions et conflits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:wght@400;700&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#000;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(100vw,177.78vh);height:min(100vh,56.25vw);
+    cursor:pointer;user-select:none;container-type:size;overflow:hidden;background:#000;
+    font-family:'Work Sans',sans-serif}
+  .camera{position:absolute;inset:0;transform-origin:50% 50%}
+  .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  #objets{position:absolute;inset:0;z-index:6}
+  .grain{position:absolute;inset:-40px;pointer-events:none;opacity:.07;z-index:20;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .vignette{position:absolute;inset:0;pointer-events:none;z-index:19;
+    background:radial-gradient(115% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.45) 100%)}
+  .halo{position:absolute;pointer-events:none;z-index:3;opacity:0;
+    background:radial-gradient(50% 50% at 50% 55%,rgba(255,60,35,.40),rgba(255,60,35,.10) 55%,transparent 75%)}
+  .halo-chaud{background:radial-gradient(50% 50% at 50% 50%,rgba(255,190,95,.34),transparent 70%)}
+  .ombre{position:absolute;pointer-events:none;z-index:4;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.78),rgba(0,0,0,.35) 60%,transparent 78%)}
+
+  /* titre de l'écran 1, comme validé */
+  .titre{position:absolute;left:2.6%;top:4.5%;z-index:8;pointer-events:none}
+  .titre .sur{font-family:'Courier Prime',monospace;color:rgba(230,200,140,.85);letter-spacing:.4em;font-size:1.05cqw;text-transform:uppercase;text-shadow:0 1px 8px #000}
+  .titre h1{font-family:'Bebas Neue',sans-serif;font-size:4.9cqw;line-height:.96;color:#f3ead8;letter-spacing:.015em;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+  .titre h1 b{color:#e33224;font-weight:400}
+  .titre .ligne{width:34%;height:.42cqw;min-height:3px;background:#e33224;margin-top:.6cqw;box-shadow:0 0 14px rgba(227,50,36,.6)}
+
+  /* étiquette du poste, plaque de laiton vissée dans un coin de la pièce */
+  #poste{position:absolute;left:2.2%;top:3.4%;z-index:22;pointer-events:none;
+    background:linear-gradient(180deg,rgba(38,28,16,.92),rgba(20,14,8,.92));
+    border:1px solid rgba(220,190,120,.45);padding:.5cqw .95cqw;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+  #poste .no{font-family:'Courier Prime',monospace;font-size:.8cqw;letter-spacing:.32em;color:rgba(230,205,150,.75);text-transform:uppercase}
+  #poste .nom{font-family:'Bebas Neue',sans-serif;font-size:2.15cqw;line-height:1;color:#f3ead8;letter-spacing:.04em}
+  #poste .nom b{color:#ff5a47;font-weight:400}
+
+  /* texte tapé SUR la feuille du télétype (écran 1) */
+  #feuille{position:absolute;left:41.6%;top:35%;width:13.6%;height:24%;z-index:6;overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%)}
+  #tape{position:absolute;left:0;right:0;bottom:0;font-family:'Courier Prime',monospace;font-size:.92cqw;line-height:1.34;
+    color:#2b1d0e;mix-blend-mode:multiply;white-space:pre-wrap}
+  #tape .entete,#tape .question{font-weight:700}
+  .curseur{display:inline-block;width:.62cqw;height:1.1cqw;background:#2b1d0e;vertical-align:-.15cqw}
+  #pointCarte{position:absolute;left:83.1%;top:16.5%;width:1.1cqw;height:1.1cqw;min-width:9px;min-height:9px;border-radius:50%;
+    background:#ff4030;box-shadow:0 0 12px 3px rgba(255,64,48,.55);z-index:6;pointer-events:none}
+  #lampGlow{position:absolute;left:33%;top:-6%;width:36%;height:52%;z-index:3;pointer-events:none;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(255,190,95,.13),transparent 70%)}
+
+  /* objets porteurs de texte */
+  .encre{position:absolute;font-family:'Courier Prime',monospace;color:#2b1d0e;mix-blend-mode:multiply;
+    font-size:1.18cqw;line-height:1.42;white-space:pre-wrap;z-index:7}
+  .encre .q{font-weight:700;letter-spacing:.14em}
+  .encre b{font-weight:700}
+  .feuille-papier{position:absolute;background:linear-gradient(175deg,#ead9b4,#d9c69c);color:#2b1d0e;
+    font-family:'Courier Prime',monospace;font-size:1.05cqw;line-height:1.38;padding:.8cqw .9cqw;
+    box-shadow:0 14px 30px rgba(0,0,0,.55);z-index:7;white-space:pre-wrap}
+  .feuille-papier .q{font-weight:700;letter-spacing:.14em}
+  .feuille-papier b{font-weight:700}
+  .billet{position:absolute;background:linear-gradient(175deg,#e9dcbc,#d8c69c);color:#2b1d0e;
+    font-family:'Work Sans',sans-serif;font-weight:800;font-size:1.22cqw;line-height:1.25;
+    padding:.65cqw .85cqw;box-shadow:0 10px 22px rgba(0,0,0,.5);z-index:8;opacity:0}
+  .billet.concession{font-size:1.15cqw;padding:.55cqw .8cqw}
+  .billet.rouge{border-left:.45cqw solid #c22a1c}
+  .billet.teal{border-left:.45cqw solid #1e7a6e}
+  .billet.ambre{border-left:.45cqw solid #c07f14}
+  .plaque-objet{position:absolute;background:linear-gradient(180deg,rgba(74,56,28,.96),rgba(42,31,16,.96));
+    border:1px solid rgba(220,190,120,.5);color:#f3ead8;font-weight:800;font-size:1.18cqw;line-height:1.3;
+    padding:.6cqw .85cqw;box-shadow:0 10px 24px rgba(0,0,0,.6);z-index:8;opacity:0;text-align:center}
+  .plaque-objet small{display:block;font-family:'Courier Prime',monospace;font-weight:400;font-size:.85cqw;
+    letter-spacing:.18em;color:rgba(230,205,150,.8);text-transform:uppercase;margin-top:.25cqw}
+  .etiquette{position:absolute;background:linear-gradient(180deg,#4a4438,#2e2a22);border:1px solid rgba(230,210,160,.4);
+    color:#f3ead8;font-family:'Courier Prime',monospace;font-weight:700;font-size:1.1cqw;line-height:1.3;
+    padding:.7cqw .9cqw .7cqw 1.5cqw;box-shadow:0 12px 24px rgba(0,0,0,.6);z-index:8;opacity:0;transform-origin:12% 0}
+  .etiquette:before{content:"";position:absolute;left:.55cqw;top:.7cqw;width:.55cqw;height:.55cqw;border-radius:50%;
+    background:#14100a;box-shadow:inset 0 0 0 2px rgba(230,210,160,.55)}
+  .affiche{position:absolute;background:linear-gradient(175deg,#efe6cf,#ddd0ae);color:#2b1d0e;
+    font-family:'Courier Prime',monospace;font-size:1.25cqw;line-height:1.5;padding:1.1cqw 1.2cqw;
+    box-shadow:0 16px 34px rgba(0,0,0,.6);z-index:7;white-space:pre-wrap}
+  .affiche .q{font-weight:700;letter-spacing:.14em}
+  .affiche b{font-weight:700}
+  .marqueur{position:absolute;width:1.5cqw;height:1.5cqw;min-width:13px;min-height:13px;border-radius:50%;z-index:9;
+    background:radial-gradient(circle at 35% 30%,#ff8a7a,#c22a1c 65%);box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 14px rgba(255,64,48,.5);
+    transform:translate(-50%,-50%);opacity:0}
+  .point-flux{position:absolute;width:.65cqw;height:.65cqw;min-width:6px;min-height:6px;border-radius:50%;z-index:5;
+    background:#ffb03a;box-shadow:0 0 12px 3px rgba(255,176,58,.65);transform:translate(-50%,-50%)}
+
+  /* plaque du compte à rebours, posée sur le bureau */
+  #plaque{position:absolute;right:2.2%;bottom:2.6%;z-index:24;pointer-events:none;text-align:right;
+    background:linear-gradient(180deg,rgba(16,12,8,.9),rgba(10,8,6,.9));border:1px solid rgba(220,190,120,.35);
+    padding:.55cqw 1cqw;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+  #plaque .lbl{font-family:'Courier Prime',monospace;font-size:.82cqw;letter-spacing:.3em;color:rgba(230,205,150,.75);text-transform:uppercase}
+  #plaque .temps{font-family:'Courier Prime',monospace;font-weight:700;font-size:1.9cqw;color:#ffb03a;letter-spacing:.12em;line-height:1.05}
+  #plaque .gain{font-family:'Courier Prime',monospace;font-weight:700;font-size:1.05cqw;color:#7fe3c8;opacity:0}
+  #plaque.alarme .temps{color:#ff5a47}
+
+  .consigne{position:absolute;left:2.6%;bottom:3%;z-index:24;pointer-events:none;max-width:40%;
+    font-family:'Courier Prime',monospace;font-size:1cqw;letter-spacing:.28em;color:rgba(240,220,170,.78);
+    text-transform:uppercase;text-shadow:0 1px 8px #000;line-height:1.7}
+  .consigne.rouge{color:#ff7a66}
+  #nav{position:absolute;left:50%;bottom:2.4%;transform:translateX(-50%);z-index:25;display:flex;gap:.7cqw;align-items:center}
+  #nav button{cursor:pointer;background:linear-gradient(180deg,rgba(34,25,14,.92),rgba(18,13,7,.92));
+    border:1px solid rgba(220,190,120,.45);color:#f3ead8;font-family:'Courier Prime',monospace;font-weight:700;
+    font-size:.95cqw;letter-spacing:.2em;padding:.5cqw 1cqw;text-transform:uppercase}
+  #nav button:disabled{opacity:.32;cursor:default}
+  #points{display:flex;gap:.45cqw;padding:0 .4cqw}
+  #points i{width:.55cqw;height:.55cqw;min-width:6px;min-height:6px;border-radius:50%;background:rgba(240,220,170,.28);display:block}
+  #points i.actif{background:#e33224;box-shadow:0 0 10px rgba(227,50,36,.8)}
+  #points i.fait{background:rgba(240,220,170,.75)}
+
+  /* sprite du téléphone rouge qui sonne (écran 1) */
+  .sprite-tel{position:absolute;z-index:5;pointer-events:none;transform-origin:50% 91%}
+  .reflet-tel{position:absolute;pointer-events:none;z-index:4;opacity:0;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(255,64,40,.34),rgba(255,64,40,.08) 60%,transparent 78%)}
+  /* plume qui suit l'écriture sur le document (écran 3) */
+  .plume{position:absolute;width:1.7cqw;height:1.7cqw;z-index:9;pointer-events:none;opacity:0}
+  /* procès-verbal, document officiel unique (écran 5) */
+  .pv{position:absolute;background:linear-gradient(175deg,#eee3c6,#dccda6);color:#2b1d0e;
+    font-family:'Courier Prime',monospace;font-size:0.85cqw;line-height:1.32;padding:.8cqw 1.1cqw;
+    box-shadow:0 18px 38px rgba(0,0,0,.6);z-index:7;white-space:pre-wrap}
+  .pv .entete{text-align:center;font-weight:700;letter-spacing:.34em;font-size:1.12cqw;
+    border-bottom:2px solid rgba(43,29,14,.65);padding-bottom:.45cqw;margin-bottom:.35cqw}
+  .pv .q{font-weight:700;letter-spacing:.14em}
+  .pv b{font-weight:700}
+  .pv-sec{margin-top:.45cqw}
+  /* plaques nominatives qui se redressent (écran 5) */
+  .plaque-nom{position:absolute;background:linear-gradient(180deg,rgba(84,64,32,.97),rgba(46,34,17,.97));
+    border:1px solid rgba(220,190,120,.55);color:#f3ead8;font-weight:800;font-size:1.08cqw;line-height:1.3;
+    padding:.6cqw .8cqw;box-shadow:0 12px 26px rgba(0,0,0,.6);z-index:8;opacity:0;text-align:center;
+    transform-origin:50% 100%}
+  /* marquages au pochoir peints sur les tuyaux (écran 6) */
+  .pochoir{position:absolute;font-family:'Courier Prime',monospace;font-weight:700;text-transform:uppercase;
+    letter-spacing:.13em;font-size:1.04cqw;line-height:1.55;color:#e0cb9c;z-index:7;opacity:0;
+    text-shadow:0 1px 1px rgba(0,0,0,.5),0 0 6px rgba(0,0,0,.25);white-space:pre-wrap}
+  .pochoir .t{display:block;font-size:1.16cqw;letter-spacing:.2em;color:#ecd9a8;margin-bottom:.35cqw}
+  .vapeur{position:absolute;border-radius:50%;pointer-events:none;z-index:9;opacity:0;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(238,233,224,.85),rgba(205,200,190,.38) 55%,transparent 76%);
+    filter:blur(5px)}
+  /* titres de film et bandeaux cinéma (écrans 6 et 9) : aucun papier */
+  .titre-film{position:absolute;left:0;width:100%;text-align:center;font-family:'Bebas Neue',sans-serif;
+    color:#f3ead8;z-index:9;pointer-events:none;opacity:0;transform-origin:50% 0;
+    text-shadow:0 4px 30px rgba(0,0,0,.85),0 2px 8px rgba(0,0,0,.7)}
+  .titre-film b{color:#e33224;font-weight:400}
+  .bandeau{position:absolute;left:4%;width:62%;z-index:9;opacity:0;pointer-events:none;
+    background:linear-gradient(90deg,rgba(8,6,4,.9),rgba(8,6,4,.74) 78%,rgba(8,6,4,.45));
+    border-left:.45cqw solid #e33224;color:#fff;font-family:'Work Sans',sans-serif;font-weight:700;
+    font-size:1.5cqw;line-height:1.42;padding:.9cqw 1.2cqw;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .bandeau b{font-weight:800}
+  .bandeau .entete{display:block;font-family:'Courier Prime',monospace;font-weight:700;
+    letter-spacing:.26em;font-size:1cqw;color:rgba(240,220,170,.92);text-transform:uppercase;margin-bottom:.35cqw}
+  /* fonctions de la diplomatie en pile, au bas de la scène (écran 2) */
+  .fonction{background:linear-gradient(90deg,rgba(8,6,4,.9),rgba(8,6,4,.7) 80%,rgba(8,6,4,.42));
+    border-left:.45cqw solid #e33224;color:#fff;font-family:'Work Sans',sans-serif;font-weight:800;
+    font-size:1.6cqw;line-height:1.3;padding:.5cqw .9cqw;margin-top:.75cqw;opacity:0;
+    box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .voile{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+  .teinte-rouge{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(90% 80% at 50% 45%,rgba(160,24,12,.10),rgba(120,10,5,.22) 100%)}
+  .voile-froid{position:absolute;inset:0;pointer-events:none;opacity:0;
+    background:linear-gradient(180deg,rgba(72,96,132,.38),rgba(48,66,96,.26) 60%,rgba(30,42,64,.34))}
+  /* titre de l'appareil proposé, au bas de la scène (écran 9) */
+  .app-titre{position:absolute;left:15%;width:70%;bottom:12%;text-align:center;z-index:9;opacity:0;pointer-events:none}
+  .app-titre .nom{font-family:'Bebas Neue',sans-serif;font-size:3.2cqw;color:#f3ead8;letter-spacing:.05em;line-height:1;
+    text-shadow:0 3px 18px rgba(0,0,0,.92),0 1px 6px rgba(0,0,0,.8)}
+  .app-titre .effet{font-family:'Courier Prime',monospace;font-weight:700;font-size:1.15cqw;color:#ffb03a;
+    letter-spacing:.22em;text-transform:uppercase;margin-top:.45cqw;text-shadow:0 2px 10px #000}
+  /* bouton « Passer » de l'écran 9, visible seulement pendant la phase des appareils */
+  .btn-passer{position:absolute;z-index:12;cursor:pointer;
+    background:linear-gradient(180deg,rgba(34,25,14,.92),rgba(18,13,7,.92));
+    border:1px solid rgba(220,190,120,.45);color:#f3ead8;font-family:'Courier Prime',monospace;font-weight:700;
+    font-size:.85cqw;letter-spacing:.18em;padding:.45cqw .8cqw;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="camera" id="camera">
+    <img class="scene" id="sceneA" alt="">
+    <img class="scene" id="sceneB" alt="" style="opacity:0">
+    <div id="objets"></div>
+  </div>
+  <div class="vignette"></div>
+  <div class="grain" id="grain"></div>
+  <div id="poste" style="display:none"><div class="no" id="posteNo"></div><div class="nom" id="posteNom"></div></div>
+  <div class="consigne" id="consigne"></div>
+  <div id="nav">
+    <button id="btnRetour" type="button">Retour</button>
+    <div id="points"></div>
+    <button id="btnSuivant" type="button">Suivant</button>
+  </div>
+  <div id="plaque">
+    <div class="lbl" id="plaqueLbl">Point de non-retour dans</div>
+    <div class="temps" id="compte">04:00:00</div>
+    <div class="gain" id="gainLbl"></div>
+  </div>
+</div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var INSTANT=/[#?&](ecran|clics|test)=/.test(location.hash)||location.hash.indexOf("instant")>-1;
+function el(tag,cls,html,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e}
+function pos(e,l,t,w){e.style.left=l+"%";e.style.top=t+"%";if(w!=null)e.style.width=w+"%";return e}
+function rot(e,deg){e.style.transform="rotate("+deg+"deg)";return e}
+
+/* animations pilotées en JavaScript, elles survivent aux animations réduites */
+function anime(duree,fn,fini){
+  if(INSTANT){fn(1);if(fini)fini();return}
+  var debut=performance.now();
+  (function pas(t){var p=Math.min(1,(t-debut)/duree);fn(p*p*(3-2*p));
+    if(p<1)requestAnimationFrame(pas);else if(fini)fini()})(debut);
+}
+function apparait(e,duree,fini){e.style.opacity=0;anime(duree||650,function(p){e.style.opacity=p},fini)}
+function glisse(e,deL,deT,aL,aT,duree,fini){
+  pos(e,deL,deT);e.style.opacity=0;
+  anime(duree||800,function(p){e.style.left=(deL+(aL-deL)*p)+"%";e.style.top=(deT+(aT-deT)*p)+"%";e.style.opacity=Math.min(1,p*2)},fini);
+}
+function tapeTexte(cible,texte,fini,cls){
+  var span=el("span",cls||"",null,cible);
+  if(INSTANT){span.textContent=texte;cible.appendChild(document.createTextNode("\n\n"));if(fini)fini();return}
+  var cur=el("span","curseur",null,cible),i=0;
+  (function avance(){
+    if(i<=texte.length){span.textContent=texte.slice(0,i);cible.appendChild(cur);i+=2;setTimeout(avance,13)}
+    else{cible.insertBefore(document.createTextNode("\n\n"),cur);cur.remove();if(fini)fini()}
+  })();
+}
+
+/* horloge : le fil du chapitre */
+var horloge={secondes:4*3600,vitesse:1,mode:"run"};
+function fmt(s){s=Math.max(0,Math.round(s));function p(n){return (n<10?"0":"")+n}
+  return p(Math.floor(s/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60)}
+function afficheHorloge(){$("compte").textContent=fmt(horloge.secondes);
+  $("plaque").className=horloge.secondes<5*3600&&horloge.mode!=="stopped"?"alarme":""}
+function regleHorloge(heures,mode,label){
+  horloge.secondes=heures*3600;horloge.mode=mode||"run";
+  horloge.vitesse=mode==="slow"?0.3:(mode==="freeze"||mode==="stopped"?0:1);
+  $("plaqueLbl").textContent=label||"Point de non-retour dans";afficheHorloge();
+}
+function gagne(heures){
+  var de=horloge.secondes;horloge.secondes+=heures*3600;
+  var a=horloge.secondes,g=$("gainLbl");
+  g.textContent="+"+heures+" h regagnées";g.style.opacity=1;
+  var affiche=de;horloge.enGain=true;
+  anime(1100,function(p){affiche=de+(a-de)*p;$("compte").textContent=fmt(affiche)},
+    function(){horloge.enGain=false;afficheHorloge();
+      setTimeout(function(){if(!INSTANT)g.style.opacity=0},1600)});
+}
+setInterval(function(){
+  if(horloge.vitesse>0){horloge.secondes=Math.max(0,horloge.secondes-horloge.vitesse*0.25);
+    if(!horloge.enGain)afficheHorloge()}
+},250);
+
+/* vie de la pièce */
+var grainT=0;
+setInterval(function(){grainT+=0.05;
+  $("grain").style.transform="translate("+(Math.random()*14-7)+"px,"+(Math.random()*14-7)+"px)";
+  var pt=$("pointCarte");if(pt)pt.style.opacity=(Math.sin(grainT*2.2)>0.2)?1:0.15;
+  var lg=$("lampGlow");if(lg)lg.style.opacity=0.82+Math.sin(grainT)*0.10+Math.sin(grainT*7.3)*0.03;
+},90);
+
+/* fabrique d'objets de texte, cachés jusqu'à leur clic */
+function objetPapier(root,l,t,w,html,deg,cls){
+  var e=el("div",cls||"feuille-papier",html,root);pos(e,l,t,w);if(deg)rot(e,deg);
+  e.style.opacity=0;e.dataset.rv="1";return e;
+}
+function objetEncre(root,l,t,w,html,deg){
+  var e=el("div","encre",html,root);pos(e,l,t,w);if(deg)rot(e,deg);
+  e.style.opacity=0;e.dataset.rv="1";return e;
+}
+function action(consigne,run){return{consigne:consigne,run:run}}
+function actionObjet(consigne,e,duree,apres){
+  return action(consigne,function(fini){apparait(e,duree||650,function(){if(apres)apres();fini()})});
+}
+function fonduScene(src,fini){
+  var b=$("sceneB");b.src=src;b.style.opacity=0;
+  anime(1200,function(p){b.style.opacity=p},function(){
+    $("sceneA").src=src;b.style.opacity=0;if(fini)fini()});
+}
+/* révélation progressive d'un bloc, comme un tracé d'encre de gauche à droite */
+function traceBloc(e,duree,fini){
+  e.style.opacity=1;
+  anime(duree||800,function(p){
+    e.style.clipPath="inset(-10% "+((1-p)*100)+"% -10% -2%)";
+  },function(){e.style.clipPath="none";if(fini)fini()});
+}
+/* titre de film qui frappe l'écran : l'échelle et l'espacement se resserrent */
+function frappeTitre(e,ampleur,fini){
+  e.style.opacity=0;
+  anime(950,function(p){
+    e.style.opacity=Math.min(1,p*1.7);
+    e.style.transform="scale("+(1+ampleur*(1-p))+")";
+    e.style.letterSpacing=(0.03+0.11*(1-p))+"em";
+  },function(){e.style.transform="scale(1)";e.style.letterSpacing=".03em";if(fini)fini()});
+}
+/* bandeau cinéma : monte légèrement en apparaissant */
+function monteBandeau(e,fini){
+  anime(750,function(p){
+    e.style.opacity=p;
+    e.style.transform="translateY("+((1-p)*1.5)+"cqw)";
+  },function(){e.style.transform="translateY(0)";if(fini)fini()});
+}
+/* écriture d'un bloc sur un document : la plume suit le tracé */
+function ecritLigne(bloc,plume,duree,fini){
+  bloc.style.opacity=1;
+  if(plume){plume.style.opacity=1;
+    plume.style.top=(bloc.offsetTop+bloc.offsetHeight-plume.offsetHeight*0.92)+"px";
+    plume.style.left=(bloc.offsetLeft-plume.offsetWidth*0.5)+"px"}
+  anime(duree||850,function(p){
+    bloc.style.clipPath="inset(-10% "+((1-p)*100)+"% -10% -2%)";
+    if(plume)plume.style.left=(bloc.offsetLeft+p*bloc.offsetWidth-plume.offsetWidth*0.5)+"px";
+  },function(){bloc.style.clipPath="none";if(plume)plume.style.opacity=0;if(fini)fini()});
+}
+/* sonnerie du téléphone rouge : salves de vibration, halo et reflet synchronisés */
+var sonnerie={actif:false,sprite:null};
+function demarrerSonnerie(sprite,halo,reflet,fige){
+  if(sonnerie.actif&&sonnerie.sprite===sprite)return;
+  sonnerie.actif=true;sonnerie.sprite=sprite;
+  if(fige||INSTANT){
+    sprite.style.transform="translate(0.1cqw,-0.04cqw) rotate(0.3deg)";
+    halo.style.opacity=0.85;reflet.style.opacity=0.5;return;
+  }
+  var debut=performance.now();
+  var iv=setInterval(function(){
+    if(!document.body.contains(sprite)){clearInterval(iv);sonnerie.actif=false;sonnerie.sprite=null;return}
+    var cycle=(performance.now()-debut)%3700,enSalve=cycle<1400;
+    if(enSalve){
+      var dx=(Math.random()*2-1)*0.12,dy=(Math.random()*2-1)*0.07,r=(Math.random()*2-1)*0.35;
+      sprite.style.transform="translate("+dx+"cqw,"+dy+"cqw) rotate("+r+"deg)";
+      halo.style.opacity=0.72+Math.random()*0.2;
+      reflet.style.opacity=0.42+Math.random()*0.15;
+    }else{
+      sprite.style.transform="translate(0,0) rotate(0deg)";
+      halo.style.opacity=0.22;reflet.style.opacity=0.1;
+    }
+  },40);
+}
+
+var ECRANS=[
+/* ---------- Écran 1 : le bureau, validé par Mathieu ---------- */
+{img:"assets/scene-bureau.webp",alt:"Salle de crise, 1962 : le bureau, le téléphone rouge, le télétype, la carte des opérations",
+ poste:null,heures:4,mode:"run",
+ build:function(root){
+   el("div",null,null,root).id="lampGlow";
+   var halo=el("div","halo",null,root);pos(halo,1,52,29);halo.style.height="44%";halo.id="haloTel";
+   var reflet=el("div","reflet-tel",null,root);pos(reflet,2,90,30);reflet.style.height="12%";
+   var sprite=el("img","sprite-tel",null,root);sprite.src="assets/telephone-rouge.webp";sprite.alt="";
+   sprite.style.left="1.7578%";sprite.style.top="58.3333%";
+   sprite.style.width="32.4219%";sprite.style.height="40.2778%";
+   var titre=el("div","titre",'<div class="sur">Salle de crise · Monde contemporain</div><h1>LA LIGNE <b>ROUGE</b></h1><div class="ligne"></div>',root);
+   el("div",null,null,root).id="pointCarte";
+   var feuille=el("div",null,'<div id="tape"></div>',root);feuille.id="feuille";
+   var tape=feuille.firstChild;
+   var cables=[
+     {cls:"entete",txt:"CÂBLE 1 - OCT. 1962\nDES MISSILES\nSOVIÉTIQUES SONT\nREPÉRÉS À CUBA,\nÀ 150 KM DES CÔTES\nAMÉRICAINES.",cons:"Clique pour recevoir le câble"},
+     {cls:"",txt:"CÂBLE 2 -\nLES MILITAIRES SONT\nPRÊTS. LES MISSILES\nAUSSI. CHAQUE CAMP\nPEUT FRAPPER D'UNE\nMINUTE À L'AUTRE.",cons:"Clique pour le câble suivant"},
+     {cls:"",txt:"CÂBLE 3 - PERSONNE\nNE TIRE. DES MESSAGES\nS'ÉCHANGENT EN\nURGENCE, PARFOIS\nAMBIGUS, PARFOIS\nMAL TRADUITS.\nCHAQUE MESSAGE\nRALENTIT LA DÉCISION.",cons:"Clique pour le câble suivant"},
+     {cls:"question",txt:"À TON AVIS :\nQU'EST-CE QUI PEUT\nENCORE EMPÊCHER\nLE PIRE, QUAND LES\nARMES SONT DÉJÀ\nPRÊTES ?",cons:"Clique pour le câble suivant"},
+     {cls:"",txt:"LE FIL DU CHAPITRE :\nCHAQUE OUTIL\nREGAGNE DU TEMPS.\nUN APPAREIL\nDIFFÉRENT À CHAQUE\nPOSTE. REGARDE\nL'HORLOGE RECULER.",cons:"Le téléphone rouge s'allume : la diplomatie entre en jeu",rouge:true}
+   ];
+   return cables.map(function(c){
+     return action(c.cons,function(fini){
+       tapeTexte(tape,c.txt,function(){
+         if(c.rouge)demarrerSonnerie(sprite,halo,reflet);
+         fini()},c.cls)});
+   });
+ }},
+
+/* ---------- Écran 2 : diplomatie, le canal lumineux entre les deux téléphones ---------- */
+{img:"assets/scene-bureau.webp",alt:"Les deux téléphones et le télétype, vus de près",
+ poste:["Poste 1 · Les deux téléphones","LA <b>DIPLOMATIE</b>"],heures:4,mode:"run",zoom:[1.55,32,62],
+ build:function(root){
+   /* halos des deux téléphones : celui qui reçoit un message baigne dans la lumière */
+   var haloRouge=el("div","halo",null,root);pos(haloRouge,3.5,54,30);haloRouge.style.height="42%";
+   var haloNoir=el("div","halo halo-chaud",null,root);pos(haloNoir,55,47,30);haloNoir.style.height="42%";
+   /* le câble qui relie les deux téléphones, dessiné sur le bureau, devant le télétype */
+   var NS="http://www.w3.org/2000/svg";
+   var svg=document.createElementNS(NS,"svg");
+   svg.setAttribute("viewBox","0 0 1600 900");svg.setAttribute("preserveAspectRatio","none");
+   svg.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none";
+   root.appendChild(svg);
+   var cable=document.createElementNS(NS,"path");
+   cable.setAttribute("d","M440 715 C 580 768 800 762 1048 670");
+   cable.setAttribute("fill","none");cable.setAttribute("stroke","rgba(26,15,6,.5)");
+   cable.setAttribute("stroke-width","5");cable.setAttribute("stroke-linecap","round");
+   svg.appendChild(cable);
+   var grp=document.createElementNS(NS,"g");grp.setAttribute("opacity","0");svg.appendChild(grp);
+   function cercle(r,fill){
+     var c=document.createElementNS(NS,"circle");
+     c.setAttribute("r",r);c.setAttribute("fill",fill);grp.appendChild(c);return c}
+   var trainee=[cercle(3.5,"rgba(255,190,105,.10)"),cercle(5,"rgba(255,190,105,.16)"),
+     cercle(6.5,"rgba(255,190,105,.24)"),cercle(8,"rgba(255,190,105,.34)")];
+   var lueur=cercle(26,"rgba(255,176,92,.30)");
+   var point=cercle(10,"#ffe6bb");
+   var longueur=0;
+   function placeImpulsion(L,sens){
+     var pt=cable.getPointAtLength(L);
+     point.setAttribute("cx",pt.x);point.setAttribute("cy",pt.y);
+     lueur.setAttribute("cx",pt.x);lueur.setAttribute("cy",pt.y);
+     trainee.forEach(function(c,i){
+       var d=Math.max(0,Math.min(longueur,L-sens*(i+1)*17));
+       var p2=cable.getPointAtLength(d);
+       c.setAttribute("cx",p2.x);c.setAttribute("cy",p2.y)});
+   }
+   /* une impulsion de lumière parcourt le câble (sens 1 : rouge vers noir, -1 : retour),
+      puis le téléphone qui reçoit garde un halo doux : le fil reste allumé */
+   function impulsion(sens,haloRecepteur,fini){
+     if(!longueur)longueur=cable.getTotalLength();
+     if(INSTANT){
+       placeImpulsion(sens>0?longueur:0,sens);
+       grp.setAttribute("opacity","1");
+       if(haloRecepteur)haloRecepteur.style.opacity=0.32;
+       if(fini)fini();return;
+     }
+     var debut=performance.now(),duree=900;
+     grp.setAttribute("opacity","1");
+     (function pas(t){
+       var p=Math.min(1,(t-debut)/duree);
+       placeImpulsion(sens>0?p*longueur:(1-p)*longueur,sens);
+       if(p<1){requestAnimationFrame(pas);return}
+       anime(650,function(q){
+         grp.setAttribute("opacity",String(1-q));
+         if(haloRecepteur)haloRecepteur.style.opacity=0.32+0.5*Math.sin(q*Math.PI);
+       },function(){
+         if(haloRecepteur)haloRecepteur.style.opacity=0.32;
+         if(fini)fini()});
+     })(debut);
+   }
+   /* les textes, portés par des bandeaux cinéma et un titre de film : aucune boîte étroite */
+   var bQ=el("div","bandeau",'<span class="entete">À ton avis</span>Les deux camps ne se parlent plus qu\'en menaces. Quel canal doit rester ouvert, même quand tout va mal ?',root);
+   pos(bQ,14,60.5,37);bQ.style.fontSize="1.15cqw";bQ.dataset.rv="1";
+   var bInfo=el("div","bandeau",'<span class="entete">Pour réfléchir</span>En 1962, même au pire de la crise, les messages continuent entre Washington et Moscou. Tant qu\'on se parle, on peut encore reculer.',root);
+   pos(bInfo,14,41.5,37);bInfo.style.fontSize="1.15cqw";bInfo.dataset.rv="1";
+   var titre=el("div","titre-film",'OUTIL 1 · <b>DIPLOMATIE</b>',root);
+   pos(titre,11.4,38,64.4);titre.style.fontSize="3.3cqw";titre.dataset.rv="1";
+   var bDef=el("div","bandeau","L'ensemble des moyens utilisés par les États pour communiquer entre eux.",root);
+   pos(bDef,14,60.5,37);bDef.style.fontSize="1.15cqw";bDef.dataset.rv="1";
+   /* les quatre fonctions, en gros texte, dans une pile au bas de la scène */
+   var pile=el("div",null,null,root);
+   pile.style.cssText="position:absolute;left:14%;top:51.5%;width:40%;z-index:8";
+   var fonctions=["Prévenir les conflits","Gérer les crises","Défendre les intérêts nationaux","Maintenir des relations stables"];
+   var elsF=fonctions.map(function(t,i){
+     var d=el("div","fonction",t,pile);d.dataset.rv="1";
+     if(i===0)d.style.marginTop="0";return d});
+   var actions=[
+     action("Clique : la question, avant tout",function(fini){monteBandeau(bQ,fini)}),
+     action("Clique : un fait pour réfléchir",function(fini){monteBandeau(bInfo,fini)}),
+     action("Clique : l'outil entre en jeu, un premier message passe",function(fini){
+       anime(600,function(p){bQ.style.opacity=1-p;bInfo.style.opacity=1-p},function(){
+         bQ.style.display="none";bInfo.style.display="none";
+         frappeTitre(titre,0.16,function(){
+           gagne(2);
+           monteBandeau(bDef);
+           impulsion(1,haloNoir,fini);
+         });
+       });
+     })
+   ];
+   /* trajets alternés : le premier message part du rouge, ensuite ça se répond */
+   var sensTrajets=[-1,1,-1,1],halosTrajets=[haloRouge,haloNoir,haloRouge,haloNoir];
+   elsF.forEach(function(d,i){
+     actions.push(action(i<3?"Clique : un message parcourt le câble":"Le fil reste allumé. Poste suivant : la table.",function(fini){
+       if(i===0)anime(500,function(p){bDef.style.opacity=1-p},
+         function(){bDef.style.display="none"});
+       impulsion(sensTrajets[i],halosTrajets[i],function(){monteBandeau(d,fini)});
+     }));
+   });
+   return actions;
+ }},
+
+/* ---------- Écran 3 : négociations, la table vue d'en haut ---------- */
+{img:"assets/scene-negociations.webp",alt:"La table de négociation vue d'en haut, documents et jetons",
+ poste:["Poste 2 · La table vue d'en haut","LES <b>NÉGOCIATIONS</b>"],heures:6,mode:"run",
+ build:function(root){
+   var q=objetEncre(root,10,47,16,'<span class="q">À TON AVIS</span>\n\nSe parler ne suffit plus : il faut un accord. Qu\'est-ce que chaque camp va devoir accepter de lâcher ?');
+   var info=objetEncre(root,70,33,12.5,'<span class="q">POUR RÉFLÉCHIR</span>\n\nÀ Vienne en 2015, des délégations rivales ont discuté pendant des mois. Personne n\'a tout obtenu. C\'est le principe même du compromis.');
+   /* le document central de la table : définition et éléments s'y écrivent à l'encre,
+      ligne par ligne, la plume suit le tracé */
+   var doc=el("div","encre",null,root);pos(doc,40.2,29.5,18.6);
+   var plume=el("div","plume",'<svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M20 1 L34 20 L20 39 L6 20 Z" fill="#2b1d0e"/><circle cx="20" cy="18" r="3.4" fill="#d9c69c"/><path d="M20 21 L20 37" stroke="#d9c69c" stroke-width="2.2"/></svg>',doc);
+   plume.style.transform="rotate(-16deg)";
+   var def=el("div",null,'<span class="q">OUTIL 2 · NÉGOCIATIONS</span>\n\n<b>Négocier, c\'est discuter pour arriver à un accord acceptable pour les deux parties.</b>',doc);
+   def.style.opacity=0;def.dataset.rv="1";
+   var lignes=["Des concessions des deux côtés","Un compromis acceptable pour chacun","À deux : bilatérales","À plusieurs : multilatérales"];
+   var elsLignes=lignes.map(function(t){
+     var d=el("div",null,t,doc);d.style.marginTop="1.05cqw";d.style.opacity=0;d.dataset.rv="1";return d});
+   var signature=el("div",null,
+     '<svg width="100%" height="100%" viewBox="0 0 220 40"><path id="sigPath" d="M6 28 C 30 6, 44 36, 66 18 S 104 8, 126 22 S 168 34, 190 14 L 214 20" fill="none" stroke="#24304d" stroke-width="3" stroke-linecap="round"/></svg>',root);
+   pos(signature,44.5,79.6,11);signature.style.height="5.2%";signature.style.opacity=0;
+   signature.style.position="absolute";signature.style.zIndex=7;
+   /* deuxième page du document central : après la signature, la page se tourne
+      et l'ordre du jour s'y écrit à l'encre, un objet par clic, comme la première page */
+   var page2=el("div","encre",null,root);pos(page2,40.2,29.5,18.6);
+   var plume2=el("div","plume",'<svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M20 1 L34 20 L20 39 L6 20 Z" fill="#2b1d0e"/><circle cx="20" cy="18" r="3.4" fill="#d9c69c"/><path d="M20 21 L20 37" stroke="#d9c69c" stroke-width="2.2"/></svg>',page2);
+   plume2.style.transform="rotate(-16deg)";
+   var entete2=el("div",null,'<span class="q">À L\'ORDRE DU JOUR</span>',page2);
+   entete2.style.opacity=0;entete2.dataset.rv="1";
+   var objets=["Des frontières contestées","L'accès à des ressources","Des accords politiques ou économiques","Des questions de sécurité"];
+   var elsObjets=objets.map(function(t){
+     var d=el("div",null,t,page2);d.style.marginTop="1.05cqw";d.style.opacity=0;d.dataset.rv="1";return d});
+   var actions=[
+     actionObjet("Clique : le document de gauche",q),
+     actionObjet("Clique : le document de droite",info),
+     action("Clique : la plume écrit sur le document central",function(fini){
+       ecritLigne(def,plume,1000,function(){gagne(2);fini()})})
+   ];
+   elsLignes.forEach(function(d,i){
+     actions.push(action(i<3?"Clique : la plume écrit la ligne suivante":"Clique : le stylo signe",function(fini){
+       ecritLigne(d,plume,800,fini)}));
+   });
+   actions.push(action("Sur la table, on négocie quoi ? Clique.",function(fini){
+     var path=signature.querySelector("#sigPath"),len=path.getTotalLength();
+     signature.style.opacity=1;path.style.strokeDasharray=len;path.style.strokeDashoffset=len;
+     anime(1400,function(p){path.style.strokeDashoffset=len*(1-p)},fini)}));
+   actions.push(action("Clique : la page se tourne, voici l'ordre du jour",function(fini){
+     anime(600,function(p){doc.style.opacity=1-p;signature.style.opacity=1-p},function(){
+       doc.style.display="none";signature.style.display="none";
+       ecritLigne(entete2,plume2,900,fini)})}));
+   elsObjets.forEach(function(d,i){
+     actions.push(action(i<3?"Clique : la plume écrit l'objet suivant":"Accord signé. Poste suivant : la troisième chaise.",function(fini){
+       ecritLigne(d,plume2,800,function(){if(i===0)gagne(1);fini()})}));
+   });
+   return actions;
+ }},
+
+/* ---------- Écran 4 : médiation, la troisième chaise ---------- */
+{img:"assets/scene-mediation.webp",alt:"Deux fauteuils face à face, une troisième chaise en retrait dans l'ombre",
+ poste:["Poste 3 · La troisième chaise","LA <b>MÉDIATION</b>"],heures:9,mode:"run",
+ build:function(root){
+   var ombre=el("div","ombre",null,root);pos(ombre,25,32,26);ombre.style.height="42%";
+   var lumiere=el("div","halo halo-chaud",null,root);pos(lumiere,23,26,30);lumiere.style.height="50%";
+   var q=objetPapier(root,3.5,64,23,'<span class="q">À TON AVIS</span>\n\nLes deux camps sont dans la même pièce, mais ils ne se parlent plus. Qui pourrait débloquer la situation ?',-2);
+   var info=objetPapier(root,73.5,64,23,'<span class="q">POUR RÉFLÉCHIR</span>\n\nEn 1978, l\'Égypte et Israël ne se parlent plus. C\'est l\'arrivée d\'un troisième acteur à Camp David qui relance la discussion.',2);
+   var def=objetPapier(root,37,76,26,'<span class="q">OUTIL 3 · MÉDIATION</span>\n\n<b>Quand les parties ne s\'entendent plus, un tiers peut intervenir comme médiateur.</b>',0);
+   var plaques=[["Un autre État",2,40],["Une organisation internationale",81,40],
+     ["Une personnalité reconnue",29,36],["Faciliter et proposer, jamais imposer",27,56]];
+   var els=plaques.map(function(p,i){
+     var e=el("div","plaque-objet",p[0]+(i===3?"<small>Le médiateur propose, il ne décide pas</small>":""),root);
+     pos(e,p[1],p[2],i===1?20:17);e.dataset.rv="1";return e});
+   var note=objetPapier(root,37,76,26,'Regarde la chaise du centre : elle reste en retrait et n\'a aucun document à signer. <b>Le médiateur propose, il ne décide pas.</b>',0);
+   var actions=[
+     actionObjet("Clique : le document du camp de gauche",q),
+     actionObjet("Clique : le document du camp de droite",info),
+     action("Clique : la troisième chaise entre dans la lumière",function(fini){
+       anime(1500,function(p){ombre.style.opacity=1-p;lumiere.style.opacity=p*0.9});
+       apparait(def,900,function(){gagne(2);fini()})})
+   ];
+   els.forEach(function(e,i){
+     actions.push(action(i<3?"Clique : une plaque se pose sur une chaise":"Clique : le document du centre",function(fini){
+       apparait(e,750,fini)}));
+   });
+   actions.push(action("La chaise du centre reste en retrait. Poste suivant : la grande table.",function(fini){
+     anime(600,function(p){def.style.opacity=1-p},function(){apparait(note,700,fini)})}));
+   return actions;
+ }},
+
+/* ---------- Écran 5 : organisations internationales, la grande table ronde ---------- */
+{img:"assets/scene-organisations.webp",alt:"La grande table ronde, socles de drapeaux et plaques nominatives",
+ poste:["Poste 4 · La grande table ronde","LES <b>ORGANISATIONS</b>"],heures:11,mode:"run",
+ build:function(root){
+   /* un seul document officiel posé au centre bas de la table : le procès-verbal,
+      dont le contenu avance par sections au clic */
+   var pv=el("div","pv",'<div class="entete">PROCÈS-VERBAL</div>',root);
+   pos(pv,34.75,55,31);rot(pv,-1);pv.style.opacity=0;pv.dataset.rv="1";
+   var secQ=el("div","pv-sec",'<span class="q">À TON AVIS</span>\n\nEt si la discussion dépassait les deux camps ? Où peuvent-ils se retrouver, entourés d\'autres États ?',pv);
+   var secInfo=el("div","pv-sec",'<span class="q">POUR RÉFLÉCHIR</span>\n\nÀ New York, les rivaux se retrouvent autour d\'une même table, avec des témoins, sur un terrain neutre. Personne n\'y est chez lui.',pv);
+   var secDef=el("div","pv-sec",'<span class="q">OUTIL 4 · ORGANISATIONS INTERNATIONALES</span>\n\n<b>Elles jouent un grand rôle dans la prévention et la résolution des conflits.</b>',pv);
+   [secQ,secInfo,secDef].forEach(function(s){s.style.opacity=0;s.dataset.rv="1"});
+   var balayage=el("div","halo halo-chaud",null,root);balayage.style.width="26%";balayage.style.height="34%";
+   /* les rôles sur les plaques nominatives des délégués, réparties sur la courbe de la table */
+   var places=[["Des espaces de discussion",6.5,58],["Des mécanismes de médiation",18,73.5],
+     ["Des missions d'observation",66.5,73.5],["Des opérations de maintien de la paix",78.5,58]];
+   var els=places.map(function(p){
+     var e=el("div","plaque-nom",p[0],root);pos(e,p[1],p[2],16.5);e.dataset.rv="1";
+     e.style.transform="perspective(700px) rotateX(-66deg)";return e});
+   function releve(e,fini){
+     anime(850,function(p){
+       e.style.opacity=Math.min(1,p*1.7);
+       e.style.transform="perspective(700px) rotateX("+(-66*(1-p))+"deg)";
+     },function(){e.style.transform="perspective(700px) rotateX(0deg)";fini()});
+   }
+   var actions=[
+     action("Clique : le procès-verbal est déposé sur la table",function(fini){
+       glisse(pv,34.75,74,34.75,55,800,function(){traceBloc(secQ,700,fini)})}),
+     action("Clique : la séance se poursuit au procès-verbal",function(fini){
+       traceBloc(secInfo,700,fini)}),
+     action("Clique : le tour de table commence",function(fini){
+       traceBloc(secDef,700,function(){gagne(2);fini()})})
+   ];
+   els.forEach(function(e,i){
+     actions.push(action(i<3?"Clique : la lumière passe à la place suivante":"Personne n'est chez lui ici. Poste suivant : les valves.",function(fini){
+       var deL=parseFloat(balayage.style.left)||37,deT=parseFloat(balayage.style.top)||30;
+       var aL=places[i][1]-3,aT=places[i][2]-6;
+       balayage.style.opacity=0.55;
+       anime(900,function(p){balayage.style.left=(deL+(aL-deL)*p)+"%";
+         balayage.style.top=(deT+(aT-deT)*p)+"%"},function(){releve(e,fini)})}));
+   });
+   return actions;
+ }},
+
+/* ---------- Écran 6 : sanctions, le mur de valves, puis le retournement ---------- */
+{img:"assets/scene-sanctions.webp",alt:"Le mur de tuyaux et de valves, manomètres et étiquettes métalliques",
+ poste:["Poste 5 · Le mur de valves","LES <b>SANCTIONS</b>"],heures:13,mode:"run",
+ build:function(root){
+   /* tous les textes du mur sont des marquages au pochoir peints sur les tuyaux */
+   var q=el("div","pochoir",'<span class="t">À ton avis</span>Tu veux faire reculer un État, sans tirer un seul coup de feu. Sur quels leviers peux-tu appuyer ?',root);
+   pos(q,5.5,21.5,20.5);rot(q,-1);q.dataset.rv="1";
+   var info=el("div","pochoir",'<span class="t">Pour réfléchir</span>Une sanction, c\'est une pression sans armée : on serre l\'économie d\'un pays pour le forcer à changer de comportement. Aucune balle tirée, mais des effets bien réels.',root);
+   pos(info,74.5,21,24);rot(info,0.6);info.dataset.rv="1";
+   var def=el("div","pochoir",'<span class="t">Outil 5 · Sanctions</span><b>Contraindre un État à modifier son comportement, sans force militaire.</b>',root);
+   pos(def,82,57,17);rot(def,-0.6);def.dataset.rv="1";
+   var tags=[["Sanctions économiques",18.5,82.5],["Sanctions commerciales",41.5,82.5],["Sanctions diplomatiques",63.5,82.5]];
+   var els=tags.map(function(p){
+     var e=el("div","pochoir",p[0],root);pos(e,p[1],p[2],18);e.style.textAlign="center";e.dataset.rv="1";return e});
+   var flux=[],vitesseFlux=1;
+   for(var i=0;i<7;i++){var d=el("div","point-flux",null,root);
+     d.style.left=(8+i*13)+"%";d.style.top="30%";flux.push(d)}
+   var tFlux=0;
+   var ivFlux=setInterval(function(){
+     if(!document.body.contains(flux[0])){clearInterval(ivFlux);return}
+     tFlux+=0.35*vitesseFlux;
+     flux.forEach(function(d,i){var x=((i*13+tFlux)%92)+4;d.style.left=x+"%";
+       d.style.opacity=0.25+vitesseFlux*0.75});
+   },60);
+   /* retournement : traitement titre de film, aucun papier. Un voile sombre monte
+      sur le magasin, le titre frappe l'écran, puis la question, puis les bandeaux cinéma. */
+   var voile=el("div","voile",null,root);voile.style.zIndex=5;
+   var titreFilm=el("div","titre-film",'LE <b>RETOURNEMENT</b>',root);
+   pos(titreFilm,0,29,100);titreFilm.style.fontSize="7cqw";titreFilm.dataset.rv="1";
+   var questionFilm=el("div","titre-film",'QUI PAIE <b>VRAIMENT</b> ?',root);
+   pos(questionFilm,0,21,100);questionFilm.style.fontSize="4.5cqw";questionFilm.dataset.rv="1";
+   var bandeau1=el("div","bandeau","Les valves sont fermées, le débit a chuté, l'horloge a reculé. Mais de l'autre côté du mur, les tablettes se vident.",root);
+   bandeau1.style.bottom="11%";bandeau1.dataset.rv="1";
+   var bandeau2=el("div","bandeau","Ce ne sont pas les dirigeants qui font la file. Ce sont les familles, les étudiants, les travailleurs.<br><b>Une sanction peut être stratégique et rester injuste pour ceux qui n'ont rien décidé.</b>",root);
+   bandeau2.style.bottom="27%";bandeau2.dataset.rv="1";
+   /* un jet de vapeur s'échappe de la valve qui se ferme, puis se dissipe */
+   function jetVapeur(cx,cy,w){
+     var v=el("div","vapeur",null,root);pos(v,cx-w/2,cy-6,w);v.style.height="13%";
+     anime(1000,function(p){
+       var s=0.35+p*1.05;
+       v.style.transform="translateY("+(-p*3)+"% ) scale("+s+")";
+       v.style.opacity=p<0.3?(p/0.3)*0.9:0.9*(1-(p-0.3)/0.7);
+     },function(){v.remove()});
+   }
+   var valves=[[27.5,62],[50,62],[72.5,62]];
+   var actions=[
+     action("Clique : le marquage peint à gauche, sur le grand tuyau",function(fini){apparait(q,800,fini)}),
+     action("Clique : le marquage peint à droite, sur le grand tuyau",function(fini){apparait(info,800,fini)}),
+     action("Clique : le marquage sur le tuyau du bas, à droite",function(fini){
+       apparait(def,800,function(){gagne(1);fini()})})
+   ];
+   els.forEach(function(e,i){
+     actions.push(action(i<2?"Clique : ferme la valve suivante, la vapeur révèle son marquage":"Clique : ferme la dernière valve, la vapeur révèle son marquage",function(fini){
+       var de=vitesseFlux,a=[0.62,0.34,0.1][i];
+       anime(1000,function(p){vitesseFlux=de+(a-de)*p});
+       jetVapeur(valves[i][0],valves[i][1],20);
+       e.style.filter="blur(3px)";
+       anime(1100,function(p){
+         var k=p<0.35?0:(p-0.35)/0.65;
+         e.style.opacity=k*0.96;e.style.filter="blur("+(3*(1-k))+"px)";
+       },function(){e.style.filter="none";fini()});
+     }));
+   });
+   actions.push(action("Clique : passe de l'autre côté du mur.",function(fini){
+     [q,info,def].concat(els).forEach(function(e){e.style.display="none"});
+     flux.forEach(function(d){d.style.display="none"});
+     fonduScene("assets/scene-epicerie.webp",function(){
+       anime(900,function(p){voile.style.opacity=p*0.45},function(){
+         frappeTitre(titreFilm,0.18,fini)})})}));
+   actions.push(action("Clique : qui paie vraiment ?",function(fini){
+     anime(900,function(p){
+       titreFilm.style.top=(29-23.5*p)+"%";
+       titreFilm.style.transform="scale("+(1-0.38*p)+")";
+     },function(){frappeTitre(questionFilm,0.08,fini)})}));
+   actions.push(action("Clique : la file, de l'autre côté du mur",function(fini){
+     monteBandeau(bandeau1,fini)}));
+   actions.push(action("Qui paie vraiment ? Poste suivant : la table des cartes.",function(fini){
+     monteBandeau(bandeau2,fini)}));
+   return actions;
+ }},
+
+/* ---------- Écran 7 : interventions militaires, la table des cartes ---------- */
+{img:"assets/scene-militaire.webp",alt:"La table des cartes, pions d'unités et épingles rouges",
+ poste:["Poste 6 · La table des cartes","L'<b>INTERVENTION</b>"],heures:14,mode:"run",
+ build:function(root){
+   var q=objetPapier(root,3.5,10,24,'<span class="q">À TON AVIS</span>\n\nTous les outils ont échoué. Il reste une carte, la plus lourde. Pourquoi les États hésitent-ils autant à la jouer ?',-2);
+   var info=objetPapier(root,72.5,10,24,'<span class="q">POUR RÉFLÉCHIR</span>\n\nUne intervention peut arrêter un massacre ou protéger des civils. Elle peut aussi embraser toute une région. C\'est pour cela qu\'elle arrive en dernier, jamais en premier.',2);
+   var def=objetPapier(root,3.5,66,26,'<span class="q">OUTIL 6 · INTERVENTIONS MILITAIRES</span>\n\n<b>Quand les moyens diplomatiques échouent, certains conflits donnent lieu à des interventions militaires.</b>',-1);
+   var route=el("div",null,
+     '<svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="none"><path id="routePath" d="M300 700 C 520 560, 640 640, 820 500 S 1120 340, 1320 300" fill="none" stroke="#c22a1c" stroke-width="7" stroke-dasharray="20 14" stroke-linecap="round"/></svg>',root);
+   pos(route,0,0,100);route.style.height="100%";route.style.opacity=0;route.style.zIndex=5;
+   var etapes=[[26,50,"Menées par un État seul"],[48,45,"Menées par une coalition d'États"],[68,40,"Encadrées par une organisation internationale"]];
+   var marqueurs=etapes.map(function(p){
+     var m=el("div","marqueur",null,root);pos(m,p[0],p[1]);return m});
+   var billets=etapes.map(function(p){
+     var b=el("div","billet rouge",p[2],root);pos(b,p[0]-8,p[1]+5,19);b.dataset.rv="1";return b});
+   var soft=objetPapier(root,68,70,28,'On y recourt au nom de la <b>sécurité collective</b> et de la <b>protection des populations civiles</b>. Chaque intervention comporte toujours des risques importants.',1);
+   var actions=[
+     actionObjet("Clique : l'ordre sur la carte, à gauche",q),
+     actionObjet("Clique : l'ordre sur la carte, à droite",info),
+     action("Clique : les unités avancent, l'horloge se fige",function(fini){
+       apparait(def,700);
+       route.style.opacity=1;
+       var stage=$("stage"),n=0;
+       var iv=setInterval(function(){n++;
+         stage.style.transform="translate(calc(-50% + "+(Math.random()*10-5)+"px),calc(-50% + "+(Math.random()*8-4)+"px))";
+         if(n>7){clearInterval(iv);stage.style.transform="translate(-50%,-50%)"}},55);
+       horloge.mode="freeze";horloge.vitesse=0;
+       $("plaqueLbl").textContent="Horloge figée";
+       setTimeout(fini,INSTANT?0:750)})
+   ];
+   etapes.forEach(function(p,i){
+     actions.push(action(i<2?"Clique : les unités avancent d'un bond":"Clique : le mot en marge de la carte",function(fini){
+       var m=marqueurs[i];
+       glisse(m,p[0]-7,p[1]+9,p[0],p[1],520,function(){apparait(billets[i],600,fini)})}));
+   });
+   actions.push(action("L'horloge repart, plus lente. Poste suivant : la salle en temps de paix.",function(fini){
+     horloge.mode="slow";horloge.vitesse=0.3;
+     $("plaqueLbl").textContent="L'horloge repart, plus lente";
+     apparait(soft,800,fini)}));
+   return actions;
+ }},
+
+/* ---------- Écran 8 : prévention, la même salle en temps de paix ---------- */
+{img:"assets/scene-paix.webp",alt:"La salle en plein jour, en temps de paix, téléphone rangé",
+ poste:["Poste 7 · La salle en temps de paix","LA <b>PRÉVENTION</b>"],heures:0,mode:"stopped",
+ build:function(root){
+   var soleil=el("div","halo halo-chaud",null,root);pos(soleil,8,-10,55);soleil.style.height="70%";soleil.style.opacity=0.55;
+   var q=objetEncre(root,72.3,9,11.8,'<span class="q">À TON AVIS</span>\n\nEt si le meilleur outil était celui qu\'on utilise avant que l\'horloge démarre ? Qu\'est-ce qu\'on peut construire pendant que tout est calme ?',1);
+   var info=objetEncre(root,9.5,10,15.5,'<span class="q">POUR RÉFLÉCHIR</span>\n\nÀ Hiroshima en 2023, les dirigeants se réunissent en plein jour, sans crise en cours. C\'est exactement le bon moment pour agir.',-1);
+   var def=objetPapier(root,36,69,28,'<span class="q">OUTIL 7 · PRÉVENTION</span>\n\n<b>Réduire les causes de tension avant qu\'elles dégénèrent.</b>\n\nL\'horloge est arrêtée parce qu\'elle n\'a jamais démarré. C\'est cela, réussir en amont.',-1.5);
+   var raisons=[["Le dialogue politique",8,39],["Le développement économique",69,42],
+     ["Le respect des droits humains",13,59],["La coopération régionale",67,55]];
+   var els=raisons.map(function(p){
+     var b=el("div","billet teal",p[0],root);pos(b,p[1],p[2],20);rot(b,-1);b.dataset.rv="1";return b});
+   var actions=[
+     actionObjet("Clique : le calendrier au mur",q,1000),
+     actionObjet("Clique : le document au soleil",info,1000),
+     action("Clique : chaque raison du calme, une par une",function(fini){apparait(def,1000,fini)})
+   ];
+   els.forEach(function(e,i){
+     actions.push(action(i<3?"Clique : une autre raison du calme":"Le téléphone dort sous la poussière. Dernier poste : à toi les appareils.",function(fini){
+       apparait(e,1100,fini)}));
+   });
+   return actions;
+ }},
+
+/* ---------- Écran 9 : à toi les appareils, la pièce devient l'interface ---------- */
+{img:"assets/scene-bureau.webp",alt:"Tous les appareils de la salle de crise",
+ poste:["À toi · Les commandes de la salle","NOUVELLE <b>CRISE</b>"],heures:5,mode:"run",libre:true,
+ build:function(root){
+   /* ambiance de crise dès l'ouverture : voile sombre et teinte rouge sur la pièce */
+   var voileCrise=el("div","voile",null,root);voileCrise.style.zIndex=2;voileCrise.style.opacity=0.34;
+   var teinte=el("div","teinte-rouge",null,root);teinte.style.zIndex=2;
+   /* une zone de lumière par appareil, posée sur l'objet réel de la scène */
+   function haloZone(cls,l,t,w,h){
+     var e=el("div",cls,null,root);pos(e,l,t,w);e.style.height=h+"%";e.style.zIndex=3;return e}
+   var hTel=haloZone("halo",1,52,29,44);
+   /* bain rouge renforcé : le téléphone est déjà rouge, il faut que la lumière se voie */
+   hTel.style.background="radial-gradient(50% 50% at 50% 55%,rgba(255,46,26,.66),rgba(255,46,26,.24) 55%,transparent 76%)";
+   var hTable=haloZone("halo halo-chaud",34,62,38,36);
+   var hMed=haloZone("halo halo-chaud",61,46,31,42);
+   var hFlags=haloZone("halo halo-chaud",52,0,47,52);
+   var voileFroid=el("div","voile-froid",null,root);voileFroid.style.zIndex=3;
+   var hSweep=haloZone("halo",54,0,26,52);
+   var ptCarte=el("div",null,null,root);ptCarte.id="pointCarte";ptCarte.style.display="none";
+   /* titres de film : ouverture et conclusion, aucun papier, aucune machine à écrire */
+   var titreOuv=el("div","titre-film",'NOUVELLE <b>CRISE</b>',root);
+   pos(titreOuv,0,25,100);titreOuv.style.fontSize="6.5cqw";titreOuv.dataset.rv="1";
+   var bandeauMission=el("div","bandeau","L'horloge repart à 5 heures. Objectif : dépasser 14 heures.",root);
+   bandeauMission.style.bottom="16%";bandeauMission.dataset.rv="1";
+   var titreConcl=el("div","titre-film",'JAMAIS UN SEUL <b>OUTIL</b>.',root);
+   pos(titreConcl,0,22,100);titreConcl.style.fontSize="5.8cqw";titreConcl.dataset.rv="1";
+   var bandeauConcl=el("div","bandeau","Les États combinent diplomatie, négociations, pressions économiques, parfois force militaire. Tout dépend du contexte et de la volonté des acteurs. <b>La ligne rouge recule, elle ne disparaît jamais complètement.</b>",root);
+   bandeauConcl.style.bottom="12%";bandeauConcl.dataset.rv="1";
+   /* titre de l'appareil proposé, au bas de la scène */
+   var appTitre=el("div","app-titre",'<div class="nom"></div><div class="effet"></div>',root);
+   appTitre.dataset.rv="1";
+   var appNom=appTitre.firstChild,appEffet=appTitre.lastChild;
+   var btnPasser=el("button","btn-passer","Passer",root);
+   btnPasser.style.left="2.6%";btnPasser.style.bottom="12%";btnPasser.style.display="none";
+   btnPasser.addEventListener("click",function(ev){ev.stopPropagation();mettreDeCote()});
+   var outils=[
+     {k:"tel",d:3,nom:"LA DIPLOMATIE",effet:"+3 h · le canal se rouvre"},
+     {k:"table",d:4,nom:"LES NÉGOCIATIONS",effet:"+4 h · un compromis se dessine"},
+     {k:"med",d:3,nom:"LA MÉDIATION",effet:"+3 h · un tiers reconnecte"},
+     {k:"flags",d:3,nom:"LES ORGANISATIONS",effet:"+3 h · le cadre collectif"},
+     {k:"valve",d:2,nom:"LES SANCTIONS",effet:"+2 h · les civils paient aussi"},
+     {k:"map",d:5,nom:"L'INTERVENTION MILITAIRE",effet:"+5 h · rapide, mais risqué"}
+   ];
+   /* la lumière de chaque appareil : pulse en attente, repos doux après usage, éteinte sinon */
+   var lumieres={
+     tel:{pulse:function(k){hTel.style.opacity=0.45+0.45*k},
+       repos:function(){hTel.style.opacity=0.38},eteint:function(){hTel.style.opacity=0}},
+     table:{pulse:function(k){hTable.style.opacity=0.30+0.35*k},
+       repos:function(){hTable.style.opacity=0.28},eteint:function(){hTable.style.opacity=0}},
+     med:{pulse:function(k){hMed.style.opacity=0.30+0.35*k},
+       repos:function(){hMed.style.opacity=0.28},eteint:function(){hMed.style.opacity=0}},
+     flags:{pulse:function(k){hFlags.style.opacity=0.30+0.35*k},
+       repos:function(){hFlags.style.opacity=0.28},eteint:function(){hFlags.style.opacity=0}},
+     valve:{pulse:function(k){voileFroid.style.opacity=0.35+0.45*k},
+       repos:function(){voileFroid.style.opacity=0.22},eteint:function(){voileFroid.style.opacity=0}},
+     map:{pulse:function(k){ptCarte.style.display="block";
+         hSweep.style.opacity=0.35+0.55*k;
+         hSweep.style.left=(54+18*(0.5+0.5*Math.sin(pulseT*0.85)))+"%"},
+       repos:function(){hSweep.style.opacity=0.25;hSweep.style.left="63%"},
+       eteint:function(){hSweep.style.opacity=0}}
+   };
+   var pulseIv=null,pulseT=0;
+   function arreterPulse(){if(pulseIv){clearInterval(pulseIv);pulseIv=null}}
+   function demarrerPulse(o){
+     arreterPulse();
+     var L=lumieres[o.k];
+     if(INSTANT){L.pulse(1);return}
+     pulseT=Math.random()*6;
+     pulseIv=setInterval(function(){
+       if(!document.body.contains(hTel)){arreterPulse();return}
+       pulseT+=0.11;
+       L.pulse(0.5+0.5*Math.sin(pulseT));
+     },60);
+   }
+   /* éclat bref sur la zone de l'appareil utilisé, puis repos doux */
+   function flash(o,fini){
+     var L=lumieres[o.k];
+     if(INSTANT){L.repos();if(fini)fini();return}
+     if(o.k==="map")hSweep.style.opacity=1;
+     else if(o.k==="valve")voileFroid.style.opacity=0.95;
+     else L.pulse(1);
+     setTimeout(function(){L.repos();if(fini)fini()},380);
+   }
+   var file=outils.slice(),utilises=[],total=5,phase="ouverture",occupe=false,propose=null;
+   var conclusionPrete=false;
+   function majPasser(){
+     btnPasser.style.display=(phase==="appareils"&&propose&&!occupe&&!conclusionPrete)?"block":"none"}
+   function activerConclusion(){
+     conclusionPrete=true;phase="conclusion";
+     btnPasser.style.display="none";
+     $("btnSuivant").disabled=false;
+     consigne("Objectif atteint : "+total+" h. Clique Suivant pour la conclusion.",true)}
+   function proposer(){
+     if(phase!=="appareils"||conclusionPrete||!file.length)return;
+     propose=file[0];
+     appNom.textContent=propose.nom;appEffet.textContent=propose.effet;
+     appTitre.style.opacity=0;
+     apparait(appTitre,550);
+     demarrerPulse(propose);
+     consigne("Clique pour utiliser l'appareil allumé, ou passe-le : il reviendra.");
+     majPasser();
+   }
+   function utiliser(){
+     if(phase!=="appareils"||occupe||conclusionPrete||!propose)return;
+     var o=propose;propose=null;file.shift();occupe=true;majPasser();
+     arreterPulse();
+     appTitre.style.opacity=0;
+     flash(o,function(){
+       total+=o.d;gagne(o.d);utilises.push(o);
+       if(o.k==="map"){horloge.mode="slow";horloge.vitesse=0.3;
+         $("plaqueLbl").textContent="L'horloge repart, plus lente"}
+       occupe=false;
+       if(total>=14)activerConclusion();
+       else proposer();
+     });
+   }
+   function mettreDeCote(){
+     if(phase!=="appareils"||occupe||conclusionPrete||!propose)return;
+     arreterPulse();lumieres[propose.k].eteint();
+     propose=null;file.push(file.shift());
+     appTitre.style.opacity=0;
+     proposer();
+   }
+   var actions=[
+     action("Une nouvelle crise éclate. Clique : le titre frappe l'écran.",function(fini){
+       frappeTitre(titreOuv,0.18,function(){
+         monteBandeau(bandeauMission,function(){
+           anime(850,function(p){
+             titreOuv.style.opacity=1-p;bandeauMission.style.opacity=1-p;
+           },function(){
+             titreOuv.style.display="none";bandeauMission.style.display="none";
+             phase="appareils";proposer();fini();
+           });
+         });
+       });
+     }),
+     action("Clique pour utiliser l'appareil allumé, ou passe-le : il reviendra.",function(fini){
+       phase="conclusion";
+       btnPasser.style.display="none";appTitre.style.opacity=0;
+       /* tous les appareils utilisés s'illuminent ensemble, brièvement */
+       anime(1000,function(p){
+         var k=p<0.5?p*2:(1-p)*2;
+         utilises.forEach(function(o){
+           if(o.k==="map")hSweep.style.opacity=0.25+0.65*k;
+           else if(o.k==="valve")voileFroid.style.opacity=0.22+0.56*k;
+           else lumieres[o.k].pulse(0.35+0.65*k);
+         });
+       },function(){
+         utilises.forEach(function(o){lumieres[o.k].repos()});
+         frappeTitre(titreConcl,0.14,function(){
+           monteBandeau(bandeauConcl,fini);
+         });
+       });
+     })
+   ];
+   actions.libre=function(){return phase==="appareils"&&!conclusionPrete};
+   actions.utiliser=utiliser;
+   return actions;
+ }}
+];
+
+/* moteur du parcours : clic par clic, rien d'affiché d'avance */
+var ecran=0,actions=[],indexAction=0,enCours=false,termine=false;
+var points=$("points");
+ECRANS.forEach(function(){el("i",null,null,points)});
+function consigne(txt,rouge){
+  var c=$("consigne");c.textContent=txt;c.className="consigne"+(rouge?" rouge":"");
+}
+function majNav(){
+  $("btnRetour").disabled=ecran===0;
+  var dernier=ecran===ECRANS.length-1;
+  $("btnSuivant").textContent=termine?"Terminé":"Suivant";
+  $("btnSuivant").disabled=termine||(dernier&&indexAction===1&&!(actions.libre&&!actions.libre()));
+  Array.prototype.forEach.call(points.children,function(p,i){
+    p.className=i===ecran?"actif":(i<ecran?"fait":"")});
+}
+function chargerEcran(n){
+  ecran=n;indexAction=0;enCours=false;termine=false;
+  var sc=ECRANS[n],root=$("objets");
+  root.innerHTML="";
+  $("sceneB").style.opacity=0;
+  $("sceneA").src=sc.img;$("sceneA").alt=sc.alt;
+  var camera=$("camera");
+  if(sc.zoom){
+    camera.style.transform="scale("+sc.zoom[0]+")";
+    camera.style.transformOrigin=sc.zoom[1]+"% "+sc.zoom[2]+"%";
+  }else{camera.style.transform="none";camera.style.transformOrigin="50% 50%"}
+  if(sc.poste){
+    $("poste").style.display="block";
+    $("posteNo").textContent=sc.poste[0];
+    $("posteNom").innerHTML=sc.poste[1];
+  }else $("poste").style.display="none";
+  regleHorloge(sc.heures,sc.mode,
+    sc.mode==="stopped"?"Horloge jamais démarrée":"Point de non-retour dans");
+  actions=sc.build(root);
+  consigne(actions[0].consigne,ecran===0);
+  majNav();
+}
+function avancer(){
+  if(enCours||termine)return;
+  if(indexAction<actions.length){
+    if(ecran===ECRANS.length-1&&indexAction===1&&actions.libre&&actions.libre()){
+      if(actions.utiliser)actions.utiliser();
+      return;
+    }
+    var a=actions[indexAction];indexAction++;enCours=true;
+    a.run(function(){
+      enCours=false;
+      if(indexAction<actions.length)consigne(actions[indexAction].consigne,
+        ecran===0&&indexAction===actions.length-1);
+      else if(ecran<ECRANS.length-1)consigne("Clique pour passer au poste suivant",true);
+      else{termine=true;consigne("Chapitre terminé. La ligne rouge recule, elle ne disparaît jamais.",true)}
+      majNav();
+    });
+    majNav();
+  }else if(ecran<ECRANS.length-1){
+    chargerEcran(ecran+1);
+  }
+}
+$("stage").addEventListener("click",function(){avancer()});
+$("btnSuivant").addEventListener("click",function(ev){ev.stopPropagation();avancer()});
+$("btnRetour").addEventListener("click",function(ev){
+  ev.stopPropagation();if(ecran>0&&!enCours)chargerEcran(ecran-1)});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="ArrowRight"||ev.key===" ")avancer();
+  if(ev.key==="ArrowLeft"&&ecran>0&&!enCours)chargerEcran(ecran-1);
+});
+
+/* modes de vérification : #ecran=N&clics=M ou #test=1 */
+function parametre(nom){
+  var m=new RegExp("[#?&]"+nom+"=(\\d+)").exec(location.hash);
+  return m?parseInt(m[1],10):null;
+}
+chargerEcran(0);
+var ecranDemande=parametre("ecran"),clicsDemandes=parametre("clics");
+if(ecranDemande!==null){
+  chargerEcran(Math.min(ECRANS.length-1,Math.max(0,ecranDemande-1)));
+  var restants=clicsDemandes||0;
+  (function pas(){
+    if(restants>0&&indexAction<actions.length){
+      restants--;
+      var a=actions[indexAction];indexAction++;
+      a.run(pas);
+    }else{
+      if(ecran===ECRANS.length-1&&indexAction===1)consigne(actions[0].consigne);
+      else if(indexAction<actions.length)consigne(actions[indexAction].consigne);
+      else if(ecran<ECRANS.length-1)consigne("Clique pour passer au poste suivant",true);
+      majNav();
+    }
+  })();
+}
+/* capture de l'écran 9 : &appareil=N fige le N-ième appareil proposé, les précédents
+   sont utilisés et doucement allumés ; &utilise=N équivaut à &appareil=N+1 */
+var utiliseDemande=parametre("utilise");
+var appareilDemande=parametre("appareil");
+if(appareilDemande===null&&utiliseDemande!==null)appareilDemande=utiliseDemande+1;
+if(appareilDemande!==null&&ecran===ECRANS.length-1&&actions.utiliser){
+  if(indexAction===0&&actions.length){
+    var actionOuv=actions[0];indexAction=1;actionOuv.run(function(){});
+  }
+  for(var u=1;u<appareilDemande;u++)actions.utiliser();
+}
+/* capture de la sonnerie : #sonnerie=1 force l'état de sonnerie à l'écran 1 */
+if(parametre("sonnerie")!==null&&ecran===0){
+  var sp=document.querySelector(".sprite-tel"),hl=$("haloTel"),
+      rf=document.querySelector(".reflet-tel");
+  if(sp&&hl&&rf)demarrerSonnerie(sp,hl,rf,true);
+}
+if(parametre("test")!==null){
+  var journal=[],totalClics=0;
+  (function boucle(){
+    var visiblesAvant=document.querySelectorAll('#objets [data-rv="1"]');
+    var caches=0;
+    Array.prototype.forEach.call(visiblesAvant,function(e){
+      var cs=getComputedStyle(e);
+      if(parseFloat(cs.opacity)===0||cs.display==="none")caches++});
+    if(ecran===ECRANS.length-1&&indexAction===1&&actions.utiliser&&actions.libre&&actions.libre()){
+      actions.utiliser();
+      journal.push("final: appareil utilisé, horloge "+fmt(horloge.secondes));
+    }
+    if(termine){
+      journal.push("TERMINE ecrans="+ECRANS.length+" clics="+totalClics+
+        " horloge="+fmt(horloge.secondes));
+      document.title=journal.join(" | ");
+      var d=el("div",null,journal.join("<br>"),document.body);
+      d.id="rapportTest";
+      d.style.cssText="position:fixed;left:0;top:0;z-index:99;background:#000;color:#7fe3c8;"+
+        "font:12px monospace;padding:8px;max-width:60%";
+      return;
+    }
+    journal.push("ecran"+(ecran+1)+" action"+indexAction+" rvCaches="+caches);
+    totalClics++;avancer();
+    setTimeout(boucle,30);
+  })();
+}
+</script>
+</body>
+</html>
